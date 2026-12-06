@@ -57,6 +57,14 @@ function toHalfWidth(str: string): string {
 }
 
 /**
+ * 自動返信の対象か判定する: 4桁の数字、または電話番号の形(数字とハイフンのみ・10〜13文字)
+ */
+function looksLikeCodeOrPhone(text: string): boolean {
+  const s = toHalfWidth(text.trim());
+  return /^\d{4}$/.test(s) || /^0[0-9-]{9,12}$/.test(s);
+}
+
+/**
  * 4桁の合言葉を検索（全角・半角対応）
  */
 async function findSessionBySecretCode(code: string) {
@@ -119,6 +127,12 @@ export async function POST(request: NextRequest) {
       if (event.type === 'message' && event.message.type === 'text') {
         const userMessage = event.message.text;
         const replyToken = event.replyToken;
+
+        // 合言葉(4桁)か電話番号らしい文字列のときだけ自動返信する。
+        // それ以外の普通の会話には返信しない(担当者とのやり取りの邪魔をしない)
+        if (!looksLikeCodeOrPhone(userMessage)) {
+          continue;
+        }
 
         const session = await findSessionBySecretCode(userMessage);
 
