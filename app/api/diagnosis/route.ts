@@ -168,6 +168,15 @@ export async function POST(request: NextRequest) {
           first_aid_cost: diagnosisResult.firstAidCost,
           insurance_likelihood: diagnosisResult.insuranceLikelihood,
           recommended_plan: diagnosisResult.recommendedPlan,
+          // PDFにしか載っていなかった詳しい所見も保存し、Webの結果画面に出す
+          diagnosis_result: {
+            detailedAnalysis: diagnosisResult.detailedAnalysis,
+            imageFindings: diagnosisResult.imageFindings,
+            estimatedCause: diagnosisResult.estimatedCause,
+            neglectRisk: diagnosisResult.neglectRisk,
+            repairComparison: diagnosisResult.repairComparison,
+            insuranceTips: diagnosisResult.insuranceTips,
+          },
           status: pdfUrl ? 'completed' : 'pdf_failed',
         };
 

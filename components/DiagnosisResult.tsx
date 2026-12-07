@@ -22,7 +22,18 @@ export interface DiagnosisSession {
   expires_at?: string;
   status?: string | null;
   pdf_url?: string;
+  diagnosis_result?: Partial<Record<'detailedAnalysis' | 'imageFindings' | 'estimatedCause' | 'neglectRisk' | 'repairComparison' | 'insuranceTips', string>> | null;
 }
+
+// AIの詳しい所見(2026-12-07以降の診断に保存)。古い診断には無いので、あるものだけ出す
+const detailSections: { key: keyof NonNullable<DiagnosisSession['diagnosis_result']>; title: string }[] = [
+  { key: 'imageFindings', title: '写真ごとの所見' },
+  { key: 'estimatedCause', title: '考えられる原因' },
+  { key: 'detailedAnalysis', title: '建物の状態' },
+  { key: 'neglectRisk', title: 'このままにした場合' },
+  { key: 'repairComparison', title: '応急処置と本格的な修理の違い' },
+  { key: 'insuranceTips', title: '火災保険を確認するときのポイント' },
+];
 
 const amount = (value: number | null) => value == null ? '未算出' : `¥${Number(value).toLocaleString()}`;
 const insuranceLabels: Record<string, string> = { high: '高い', medium: '中程度', low: '低い', none: '該当なし' };
@@ -62,6 +73,9 @@ export function DiagnosisResult({ session, loading = false, error = '', onRetry 
             </div>
             <h3>{session.insurance_likelihood === 'none' ? '写真から確認できたこと' : '次にすること'}</h3>
             <p className={styles.body}>{session.insurance_likelihood === 'none' ? session.damage_description : session.recommended_plan || '気になる場所の現地確認をご相談ください。'}</p>
+            {session.insurance_likelihood !== 'none' && detailSections.filter(({ key }) => session.diagnosis_result?.[key]?.trim()).map(({ key, title }) => (
+              <section key={key} className="mt-5"><h3>{title}</h3><p className={styles.body}>{session.diagnosis_result?.[key]}</p></section>
+            ))}
             <details className={styles.details}>
               <summary>判定の詳しい内容を見る</summary>
               {session.insurance_likelihood !== 'none' && <>

@@ -105,6 +105,22 @@ export function ImageUpload({
         </label>
       )}
 
+      {images.length < maxImages && !compressing && (
+        // スマホだけ表示: 押すとそのままカメラが起動する(パソコンでは出さない)
+        <label htmlFor={`${inputId}-camera`} className="mt-2 hidden [@media(pointer:coarse)]:flex w-full min-h-12 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-base font-bold text-primary cursor-pointer hover:border-accent-dark">
+          <Camera className="h-5 w-5 shrink-0 text-accent-dark" strokeWidth={1.5} aria-hidden="true" />
+          カメラで撮る
+          <input
+            id={`${inputId}-camera`}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            onChange={handleImageChange}
+            className="sr-only"
+          />
+        </label>
+      )}
+
       {error && (
         <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>
       )}
