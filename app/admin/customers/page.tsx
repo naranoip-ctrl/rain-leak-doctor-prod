@@ -24,9 +24,14 @@ export default function CustomerManagement() {
 
   const loadCustomers = useCallback(async () => {
     setLoading(true);
-    const data = await getCustomers();
-    setCustomers(data);
-    setLoading(false);
+    try {
+      setCustomers(await getCustomers());
+    } catch (error) {
+      console.error('顧客一覧の取得に失敗:', error);
+      setSyncResult({ success: false, message: '顧客データを読み込めませんでした。ログインし直してください。' });
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {

@@ -63,30 +63,19 @@ async function findSessionBySecretCode(code: string) {
   const supabaseAdmin = getSupabaseAdmin();
   const normalizedCode = toHalfWidth(code.trim());
 
-  // まず4桁コードで検索
-  let { data, error } = await supabaseAdmin
+  if (!/^\d{4}$/.test(normalizedCode)) return null;
+
+  // 4桁の合言葉だけで検索
+  const { data, error } = await supabaseAdmin
     .from('diagnosis_sessions')
     .select('*')
     .eq('secret_code', normalizedCode)
     .eq('is_active', true)
     .single();
 
+  // 電話番号での検索は、他人の番号を送るだけで氏名とPDFが届いてしまうため行わない
   if (error || !data) {
-    // 見つからない場合は電話番号で検索
-    const { data: phoneData, error: phoneError } = await supabaseAdmin
-      .from('diagnosis_sessions')
-      .select('*')
-      .eq('customer_phone', normalizedCode)
-      .eq('is_active', true)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .single();
-
-    if (phoneError || !phoneData) {
-      return null;
-    }
-
-    data = phoneData;
+    return null;
   }
 
   // 有効期限をチェック
