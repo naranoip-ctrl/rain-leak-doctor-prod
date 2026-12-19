@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
   try {
     // 内部呼び出しの認証チェック
     const internalSecret = request.headers.get('x-internal-secret');
-    if (internalSecret !== (process.env.INTERNAL_API_SECRET || 'internal-secret-key')) {
+    if (!process.env.INTERNAL_API_SECRET || internalSecret !== process.env.INTERNAL_API_SECRET) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

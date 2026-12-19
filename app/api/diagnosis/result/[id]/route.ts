@@ -29,7 +29,7 @@ export async function GET(
     const supabaseAdmin = getSupabaseAdmin();
     const { data, error } = await supabaseAdmin
       .from('diagnosis_sessions')
-      .select('*')
+      .select('id, secret_code, damage_locations, damage_description, severity_score, estimated_cost_min, estimated_cost_max, first_aid_cost, insurance_likelihood, recommended_plan, image_urls, created_at, expires_at, status, pdf_url, diagnosis_result')
       .eq('id', id)
       .single();
 
