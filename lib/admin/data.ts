@@ -116,11 +116,19 @@ export type SystemSetting = {
 
 // ─── API呼び出し関数 ───
 
+// 管理APIはサーバー側(middleware.ts)でログインを検証するため、アクセストークンを必ず付ける
+export async function adminAuthHeaders(): Promise<Record<string, string>> {
+  const { getSupabase } = await import('@/lib/supabase/client');
+  const { data: { session } } = await getSupabase().auth.getSession();
+  return session ? { Authorization: `Bearer ${session.access_token}` } : {};
+}
+
 async function fetchAPI(url: string, options?: RequestInit) {
   const res = await fetch(url, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
+      ...(await adminAuthHeaders()),
       ...options?.headers,
     },
   });
