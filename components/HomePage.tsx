@@ -21,7 +21,6 @@ const LIXIL_BADGE_URL = "/images/lixil-badge.jpg";
 const APP_SCREEN_URL = "/images/app-screen.png";
 const LINE_QR_URL = "/images/line-qr.png";
 const LINE_URL = "https://lin.ee/ioKJtwL";
-const REPRESENTATIVE_IMG = "/images/representative.png";
 
 /* 事例画像 */
 const CASE1_IMG = "/images/case1.jpg";
@@ -365,53 +364,6 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
 
       {/* Testimonials（お客様の声）は実証不可のため撤去。実証可能な声が確定したら、
           掲載許諾の取れた実名/イニシャルで再掲する（TODO実績数値と統一）。 */}
-
-      {/* ═══════════ Representative Message（代表者メッセージ） ═══════════ */}
-      <section className="representative-section py-24 bg-white">
-        <div className="container">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-black text-primary mb-4">代表メッセージ</h2>
-            </div>
-            <div className="grid md:grid-cols-5 gap-8 items-center">
-              <div className="md:col-span-2 flex justify-center">
-                <div className="relative">
-                  <Image
-                    src={REPRESENTATIVE_IMG}
-                    alt="代表 坂井友哉"
-                    width={623}
-                    height={628}
-                    sizes="(max-width: 767px) 256px, 288px"
-                    className="w-64 h-64 md:w-72 md:h-72 rounded-2xl object-cover shadow-xl"
-                  />
-                  <div className="absolute -bottom-4 -right-4 bg-primary text-white px-4 py-2 rounded-lg shadow-lg">
-                    <p className="text-xs">株式会社ドローン工務店</p>
-                    <p className="font-bold">代表 坂井友哉</p>
-                  </div>
-                </div>
-              </div>
-              <div className="md:col-span-3">
-                <div className="bg-slate-50 rounded-2xl p-8 border border-slate-100 relative">
-                  <p className="text-slate-700 leading-loose text-sm md:text-base relative z-10">
-                    私自身、以前から雨漏り修理業界の不透明な見積もりに疑問を感じていました。
-                    お客様が「本当にこの金額が適正なのか」と不安を抱えたまま契約するのは、あってはならないことです。
-                  </p>
-                  <p className="text-slate-700 leading-loose text-sm md:text-base mt-4 relative z-10">
-                    だからこそ、写真からの一次判定で<strong className="text-primary">費用の目安と確認すべき点を整理</strong>し、
-                    お客様が損をしない仕組みを作りました。ドローンやサーモグラフィなどの技術と
-                    職人の経験を組み合わせ、<strong className="text-primary">根拠の残る現地診断</strong>につなげます
-                    （原因の断定は現地確認で行います）。
-                  </p>
-                  <p className="text-slate-700 leading-loose text-sm md:text-base mt-4 relative z-10">
-                    「必要な工事だけ、適正価格で」。これが私たちの信念です。
-                    まずは写真で、お気軽にご相談ください。
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* ═══════════ Pricing Section ═══════════ */}
       <section id="pricing" className="py-24 bg-slate-900 text-white relative overflow-hidden">

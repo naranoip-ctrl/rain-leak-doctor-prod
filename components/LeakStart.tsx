@@ -68,8 +68,7 @@ export function LeakStart({ contact }: { contact: ContactConfig }) {
             <a href="#pricing">料金をくわしく見る</a>
           </div>
           <div className={s.operator}>
-            <Image src="/images/representative.png" alt="代表 坂井友哉" width={144} height={144} sizes="72px" />
-            <p><strong>{BUSINESS_INFO.name}　代表 坂井友哉</strong><br />調査も工事も行う建設会社が運営しています。<br />{BUSINESS_INFO.license}</p>
+            <p>運営会社：<a href="https://loki-drone.com/" target="_blank" rel="noopener">{BUSINESS_INFO.name}</a></p>
           </div>
         </div>
       </div>
