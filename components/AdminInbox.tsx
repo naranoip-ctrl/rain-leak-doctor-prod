@@ -22,6 +22,7 @@ export interface InboxRecord {
   result?: [string, string][];
   answers?: [string, string][];
   searchText?: string;
+  site?: string; // 複数サイトをまとめて見る時だけ使う
 }
 
 export const INBOX_STATUSES = ['未対応', '連絡済み', '対応中', '成約', '失注'];
@@ -205,6 +206,7 @@ export default function AdminInbox({ records, onStatusChange, onSelect, renderEx
                   ? <Photo key={r.photos[0]} url={r.photos[0]} alt="" className="h-16 w-16 shrink-0 rounded object-cover" />
                   : <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded bg-slate-100 text-center text-xs text-slate-500">{r.pdfs.length ? 'PDF' : '写真なし'}</span>}
                 <span className="min-w-0 flex-1">
+                  {r.site && <span className="block text-xs font-bold text-slate-600">{r.site}</span>}
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="truncate text-base font-bold text-slate-900">{r.name || 'お名前なし'}</span>
                     <span className="shrink-0 text-xs text-slate-500">{formatDate(r.createdAt).split(' ')[0]}</span>
@@ -229,7 +231,7 @@ export default function AdminInbox({ records, onStatusChange, onSelect, renderEx
               <section className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm text-slate-500">{formatDate(selected.createdAt)} 受付</p>
+                    <p className="text-sm text-slate-500">{selected.site && <b className="mr-2 text-slate-800">{selected.site}</b>}{formatDate(selected.createdAt)} 受付</p>
                     <h2 className="break-words text-2xl font-bold text-slate-900">{selected.name || 'お名前なし'}</h2>
                     <div className="mt-1.5"><WishBadge wish={selected.wish} /></div>
                   </div>
