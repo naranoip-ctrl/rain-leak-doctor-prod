@@ -28,7 +28,7 @@ function fromAmamori(d: any): InboxRecord {
     name: filled(d.customer_name),
     phone: filled(d.customer_phone),
     email: d.customer_email || '',
-    address: [intake.prefecture, d.customer_address].filter(Boolean).join(' '),
+    address: [intake.prefecture, intake.city, d.customer_address].filter(Boolean).join(' '),
     wish,
     status: d.admin_status || '未対応',
     title: done ? d.damage_locations || '' : d.status === 'error' ? '診断に失敗しました' : '診断中',

@@ -10,7 +10,7 @@ interface BadgeProps {
 }
 
 const badgeVariants = {
-  default: 'bg-[#24483f] text-white',
+  default: 'bg-[#1e293b] text-white',
   secondary: 'bg-slate-100 text-slate-700',
   outline: 'border border-slate-300 text-slate-700 bg-transparent',
   destructive: 'bg-red-500 text-white',
@@ -50,7 +50,7 @@ export function Textarea({ label, className = '', ...props }: TextareaProps) {
       {label && <Label htmlFor={id} className="mb-2">{label}</Label>}
       <textarea
         id={id}
-        className={`w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#24483f]/30 focus:border-[#24483f] resize-y ${className}`}
+        className={`w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1e293b]/30 focus:border-[#1e293b] resize-y ${className}`}
         {...props}
       />
     </div>
@@ -72,7 +72,7 @@ export function Select({ value, onValueChange, children, id, className = '' }: S
       id={id}
       value={value}
       onChange={(e) => onValueChange(e.target.value)}
-      className={`w-full px-4 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-[#24483f]/30 focus:border-[#24483f] text-sm ${className}`}
+      className={`w-full px-4 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-[#1e293b]/30 focus:border-[#1e293b] text-sm ${className}`}
     >
       {children}
     </select>
@@ -100,9 +100,9 @@ export function Switch({ id, label, checked, onCheckedChange }: SwitchProps) {
       aria-label={label}
       aria-checked={checked}
       onClick={() => onCheckedChange(!checked)}
-      className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus:outline-none focus:ring-2 focus:ring-[#24483f]/30"
+      className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus:outline-none focus:ring-2 focus:ring-[#1e293b]/30"
     >
-      <span className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${checked ? 'bg-[#24483f]' : 'bg-slate-300'}`}>
+      <span className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${checked ? 'bg-[#1e293b]' : 'bg-slate-300'}`}>
       <span
         className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
           checked ? 'translate-x-6' : 'translate-x-1'
@@ -147,7 +147,7 @@ export function TabsTrigger({ value, children }: { value: string; children: Reac
       aria-pressed={isActive}
       onClick={() => setActiveTab(value)}
       className={`flex-1 sm:flex-none min-h-11 px-3 py-2 text-sm font-medium rounded-md transition-colors ${
-        isActive ? 'bg-white text-[#24483f] shadow-sm' : 'text-slate-600 hover:text-slate-900'
+        isActive ? 'bg-white text-[#1e293b] shadow-sm' : 'text-slate-600 hover:text-slate-900'
       }`}
     >
       {children}
