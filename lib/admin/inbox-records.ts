@@ -58,6 +58,7 @@ function fromAmamori(d: any): InboxRecord {
 const RISK = { HIGH: ["高リスク", "high"], MEDIUM: ["中リスク", "mid"], LOW: ["低リスク", "low"] } as const;
 const SEVERITY: Record<string, string> = { high: "大きい", medium: "中くらい", low: "小さい" };
 const yesNo = (value?: string) => (!value ? "" : ["yes", "indoor"].includes(value) ? "あり" : ["no", "none"].includes(value) ? "なし" : value);
+const RESIDENCE_YEARS: Record<string, string> = { "1": "1年未満", "3": "1〜3年", "5": "3〜5年", "6": "5年以上" };
 const isPdf = (url: string) => /\.pdf(\?|$)/i.test(url);
 
 function fromRescue(d: any): InboxRecord {
@@ -93,7 +94,7 @@ function fromRescue(d: any): InboxRecord {
       ["箇所の数", d.damage_count || ""],
       ["原因", d.damage_cause || ""],
       ["今の状況", d.user_state || ""],
-      ["居住年数", d.residence_years && d.residence_years !== "unknown" ? `${d.residence_years}年` : ""],
+      ["居住年数", RESIDENCE_YEARS[d.residence_years] || ""],
       ["退去予定日", d.move_out_date || ""],
       ["ペット", yesNo(d.pet)],
       ["喫煙", yesNo(d.smoking)],
@@ -174,6 +175,8 @@ function fromMitsumori(e: Estimate): InboxRecord {
     answers: [
       ['築年数', inputs.building_age || noteField(e, '築年数')],
       ['相見積もり', inputs.competing_quotes || noteField(e, '相見積もり')],
+      ['金額の感じ方（診断前）', inputs.price_feeling_before || ''],
+      ['金額の感じ方（診断後）', inputs.price_feeling_after || ''],
       ['居住年数', noteField(e, '居住年数')],
       ['請求項目', noteField(e, '請求項目')],
       ['レポートの受け取り', e.contact_pref === 'line' ? 'LINE' : e.contact_pref === 'email' ? 'メール' : ''],
