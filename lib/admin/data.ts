@@ -268,8 +268,13 @@ export async function updateSystemSetting(key: string, value: string) {
 // ─── 受付一覧 ───
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function getInbox(): Promise<any[]> {
-  return (await fetchAPI('/api/admin/inbox')).records;
+export async function getInbox(): Promise<{ data: Record<'amamori' | 'rescue48' | 'mitsumori', any[]>; callbacks: any[]; failed: string[]; full: string[] }> {
+  return fetchAPI('/api/admin/inbox');
+}
+
+/** 退去修繕・見積チェックの対応状況(雨漏りは変更の履歴を残すため updateDiagnosisStatus を使う) */
+export async function updateInboxStatus(site: string, id: string, status: string): Promise<void> {
+  await fetchAPI('/api/admin/inbox', { method: 'PATCH', body: JSON.stringify({ site, id, status }) });
 }
 
 export async function updateDiagnosisStatus(id: string, adminStatus: string): Promise<void> {
