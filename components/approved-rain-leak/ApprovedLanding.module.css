@@ -440,3 +440,6 @@
 .exterior-comparison figure{border-radius:5px}
 .button{border-radius:6px;box-shadow:none}
 @media (max-width:799px){.section{padding:40px 0}}
+/* 2026-12-20 LINE相談は二番目の選択なので枠線にする */
+.root .button-primary{background:#fff;color:var(--green);border:1.5px solid var(--green);box-shadow:none}
+.root .button-primary:hover{background:#edf2ee}

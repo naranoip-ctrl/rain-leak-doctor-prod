@@ -641,16 +641,13 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
       {/* ═══════════ Floating CTA (Desktop) ═══════════ */}
       {showFloatingCTA && !mobileMenuOpen && (
         <div className="hidden md:block fixed bottom-8 right-8 z-50">
-          <a
-            href={LINE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => trackLineClick('floating_desktop')}
-            className="flex items-center gap-2 px-6 py-3 bg-line text-white font-bold rounded-full shadow-xl hover:bg-line-dark transition-all hover:-translate-y-1"
+          <Link
+            href="/diagnosis"
+            className="flex items-center gap-2 px-6 py-4 bg-cta text-white font-bold rounded-lg"
           >
-            <MessageCircle className="h-5 w-5" />
-            LINEで匿名相談
-          </a>
+            <Camera className="h-5 w-5" />
+            無料で写真診断
+          </Link>
         </div>
       )}
     </div>
