@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import AdminInbox, { type InboxRecord } from '@/components/AdminInbox';
+import AdminInbox, { SITE_COLORS, isTrashed, type InboxRecord } from '@/components/AdminInbox';
 import { Spinner } from '@/components/Spinner';
-import { getDashboardData, getInbox, updateDiagnosisStatus, updateInboxStatus, type Appointment, type Contact } from '@/lib/admin/data';
+import { deleteInbox, getDashboardData, getInbox, moveInbox, updateDiagnosisStatus, updateInboxStatus, type Appointment, type Contact } from '@/lib/admin/data';
 import { SITES, toRecords, type SiteKey } from '@/lib/admin/inbox-records';
 
 type Callback = { id: number; name?: string; phone?: string; preferred_date?: string; preferred_time?: string; note?: string };
@@ -46,6 +46,20 @@ export default function AdminHome() {
     setRecords((list) => list.map((r) => (r.id === id ? { ...r, status } : r)));
   };
 
+  const toItems = (ids: string[]) => ids.map((id) => ({ site: split(id)[0], id: split(id)[1] }));
+  const move = (action: 'trash' | 'restore') => async (ids: string[]) => {
+    const { done, failed } = await moveInbox(action, toItems(ids));
+    const status = new Map(done.map((d) => [`${d.site}:${d.id}`, d.status]));
+    setRecords((list) => list.map((r) => ({ ...r, status: status.get(r.id) ?? r.status })));
+    if (failed > 0) throw new Error(`${failed}件は動かせませんでした。「最新にする」を押して、もう一度お試しください。`);
+  };
+  const remove = async (ids: string[]) => {
+    const { done, failed } = await deleteInbox(toItems(ids));
+    const gone = new Set(done.map((d) => `${d.site}:${d.id}`));
+    setRecords((list) => list.filter((r) => !gone.has(r.id)));
+    if (failed > 0) throw new Error(`${failed}件は消せませんでした。「最新にする」を押して、もう一度お試しください。`);
+  };
+
   if (loading) return <div className="flex justify-center py-20"><Spinner size="lg" /></div>;
 
   const tabs: [SiteKey | 'all', string][] = [['all', '3サイトすべて'], ...(Object.entries(SITES) as [SiteKey, string][])];
@@ -59,13 +73,19 @@ export default function AdminHome() {
       {error && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
 
       <div className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-4" role="group" aria-label="サイト">
-        {tabs.map(([key, label]) => (
-          <button key={key} type="button" aria-pressed={site === key} onClick={() => setSite(key)}
-            style={site === key ? { backgroundColor: '#24483f', color: '#fff', borderColor: '#24483f' } : undefined}
-            className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-700">
-            {label}
-          </button>
-        ))}
+        {tabs.map(([key, label]) => {
+          const color = key === 'all' ? { main: '#334155', soft: '#f1f5f9' } : SITE_COLORS[key];
+          const mine = records.filter((r) => (key === 'all' || r.siteKey === key) && !isTrashed(r.status));
+          const on = site === key;
+          return (
+            <button key={key} type="button" aria-pressed={on} onClick={() => setSite(key)}
+              style={{ backgroundColor: on ? color.main : color.soft, borderColor: color.main, color: on ? '#fff' : color.main }}
+              className="min-h-16 rounded-lg border-2 px-3 py-2 text-left">
+              <span className="block text-base font-bold">{label}</span>
+              <span className="text-sm">未対応 <b className="text-base">{mine.filter((r) => r.status === '未対応').length}</b> / 全{mine.length}件</span>
+            </button>
+          );
+        })}
       </div>
 
       {(contacts.length > 0 || appointments.length > 0 || callbacks.length > 0) && (
@@ -80,8 +100,11 @@ export default function AdminHome() {
       )}
 
       <AdminInbox
-        records={site === 'all' ? records : records.filter((r) => split(r.id)[0] === site)}
+        records={site === 'all' ? records : records.filter((r) => r.siteKey === site)}
         onStatusChange={changeStatus}
+        onTrash={move('trash')}
+        onRestore={move('restore')}
+        onDelete={remove}
         renderExtra={(id) => {
           const [key, rowId] = split(id);
           if (key === 'amamori') return <Link href={`/admin/diagnosis/${rowId}/edit`} className={extra}>診断内容の編集・変更の履歴</Link>;

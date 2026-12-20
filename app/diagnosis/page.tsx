@@ -18,6 +18,9 @@ import { ImageUpload } from '@/components/ImageUpload';
 import { trackFormStart, trackFormSubmit, trackInspectionRequest } from '@/lib/analytics';
 import { useScrollReveal } from '@/components/useScrollReveal';
 
+// トップの最初の質問で選んだ場所を「気になっている症状」に引き継ぐ（書き直せる）
+const LEAK_PLACES: Record<string, string> = { tenjo: '天井', mado: '窓のまわり', kabe: '壁', veranda: 'ベランダの下' };
+
 type DiagnosisStep = 'form' | 'uploading' | 'result';
 
 // 関西6府県（現地点検案内の対象）。関西外はオンライン完結を案内する。
@@ -69,6 +72,11 @@ export default function DiagnosisPage() {
   const [analysisStatus, setAnalysisStatus] = useState('processing');
 
   useScrollReveal('.diagnosis-refresh header, .diagnosis-refresh main > *');
+
+  useEffect(() => {
+    const place = LEAK_PLACES[new URLSearchParams(window.location.search).get('place') ?? ''];
+    if (place) setLeakSituation((current) => current || `しみが出た場所：${place}`);
+  }, []);
 
   // 計測: フォーム初回操作（form_start）をセッション内で1回だけ発火させるためのフラグ
   const formStarted = useRef(false);

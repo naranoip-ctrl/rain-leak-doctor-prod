@@ -2,11 +2,11 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { Search, MessageSquare, Brain, Calendar, Eye, Download, RefreshCw } from 'lucide-react';
+import { Search, Eye, Download, RefreshCw, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/AdminUI';
 import { Button } from '@/components/Button';
 import { Spinner } from '@/components/Spinner';
-import { type Customer, adminAuthHeaders, getCustomers } from '@/lib/admin/data';
+import { type Customer, adminAuthHeaders, deleteCustomer, getCustomers } from '@/lib/admin/data';
 
 export default function CustomerManagement() {
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -21,6 +21,24 @@ export default function CustomerManagement() {
     skipped?: number;
     errors?: string[];
   } | null>(null);
+
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
+  const handleDelete = async (id: string) => {
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await deleteCustomer(id);
+      setCustomers((list) => list.filter((c) => c.id !== id));
+      setConfirmId(null);
+    } catch {
+      setDeleteError('消せませんでした。もう一度お試しください。');
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const loadCustomers = useCallback(async () => {
     setLoading(true);
@@ -125,8 +143,8 @@ export default function CustomerManagement() {
       {/* ページタイトル */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-slate-900">顧客管理</h1>
-          <p className="text-slate-500 mt-1">顧客の問い合わせ・診断・予約履歴を統合管理</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-slate-900">顧客名簿（雨漏り）{customers.length}件</h1>
+          <p className="text-slate-500 mt-1">連絡先が分かっているお客様の一覧です</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Button
@@ -136,11 +154,11 @@ export default function CustomerManagement() {
             disabled={syncing}
           >
             <RefreshCw className={`h-4 w-4 mr-2 ${syncing ? 'animate-spin' : ''}`} />
-            {syncing ? '同期中...' : '診断データから同期'}
+            {syncing ? '取り込み中' : '診断から名簿に取り込む'}
           </Button>
           <Button variant="primary" size="sm" onClick={exportToCSV}>
             <Download className="h-4 w-4 mr-2" />
-            CSVエクスポート
+            CSVで保存
           </Button>
         </div>
       </div>
@@ -220,23 +238,20 @@ export default function CustomerManagement() {
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-2 text-sm text-slate-500 mb-4">
-                  {customer.email && <div>📧 {customer.email}</div>}
-                  {customer.phone && <div>📞 {customer.phone}</div>}
-                  {customer.address && <div>📍 {customer.address}</div>}
-                  {customer.buildingAge && <div>🏠 築{customer.buildingAge}</div>}
+                  {customer.email && <div>メール {customer.email}</div>}
+                  {customer.phone && <div>電話 {customer.phone}</div>}
+                  {customer.address && <div>住所 {customer.address}</div>}
+                  {customer.buildingAge && <div>築{customer.buildingAge}</div>}
                 </div>
 
                 <div className="flex flex-wrap gap-4 text-sm">
                   <div className="flex items-center gap-2">
-                    <MessageSquare className="h-4 w-4 text-blue-500" />
                     <span className="text-slate-600">お問い合わせ: <strong>{customer.contactCount}</strong>件</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Brain className="h-4 w-4 text-purple-500" />
                     <span className="text-slate-600">AI診断: <strong>{customer.diagnosisCount}</strong>件</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-green-500" />
                     <span className="text-slate-600">予約: <strong>{customer.appointmentCount}</strong>件</span>
                   </div>
                 </div>
@@ -248,13 +263,30 @@ export default function CustomerManagement() {
                 )}
               </div>
 
+              <div className="flex flex-wrap gap-2">
               <Link href={`/admin/customers/${customer.id}`}>
                 <Button variant="outline" size="sm">
                   <Eye className="h-4 w-4 mr-2" />
                   詳細
                 </Button>
               </Link>
+                <Button variant="outline" size="sm" onClick={() => { setDeleteError(''); setConfirmId(confirmId === customer.id ? null : customer.id); }}>
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  消す
+                </Button>
+              </div>
             </div>
+            {confirmId === customer.id && (
+              <div role="alertdialog" aria-label="名簿から消す前の確認" className="mt-4 border-2 border-red-700 bg-red-50 p-4">
+                <p className="font-bold text-red-900">この方を名簿から消します。対応メモも消え、元には戻せません。</p>
+                <p className="mt-1 text-sm text-slate-700">診断の受付は残ります。受付も消す時は「受付一覧」でごみ箱に入れてください。</p>
+                {deleteError && <p role="alert" className="mt-2 text-sm text-red-800">{deleteError}</p>}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button type="button" disabled={deleting} onClick={() => handleDelete(customer.id)} className="min-h-11 bg-red-700 px-4 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-50">{deleting ? '消しています' : '名簿から消す'}</button>
+                  <button type="button" disabled={deleting} onClick={() => setConfirmId(null)} className="min-h-11 border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700">やめる</button>
+                </div>
+              </div>
+            )}
           </div>
         )) : (
           <div className="bg-white rounded-xl border border-slate-200 py-12 text-center">

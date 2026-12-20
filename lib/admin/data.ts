@@ -169,7 +169,7 @@ export async function getDashboardData() {
 // ─── 顧客管理 ───
 
 export async function getCustomers(): Promise<Customer[]> {
-  const data = await fetchAPI('/api/admin/customers');
+  const data = await fetchAPI('/api/admin/customers?limit=1000');
   return data.customers;
 }
 
@@ -275,6 +275,21 @@ export async function getInbox(): Promise<{ data: Record<'amamori' | 'rescue48' 
 /** 退去修繕・見積チェックの対応状況(雨漏りは変更の履歴を残すため updateDiagnosisStatus を使う) */
 export async function updateInboxStatus(site: string, id: string, status: string): Promise<void> {
   await fetchAPI('/api/admin/inbox', { method: 'PATCH', body: JSON.stringify({ site, id, status }) });
+}
+
+type InboxItem = { site: string; id: string };
+/** 受付をごみ箱に入れる・元に戻す */
+export async function moveInbox(action: 'trash' | 'restore', items: InboxItem[]): Promise<{ done: (InboxItem & { status: string })[]; failed: number }> {
+  return fetchAPI('/api/admin/inbox', { method: 'POST', body: JSON.stringify({ action, items }) });
+}
+
+/** ごみ箱の受付を写真ごと完全に消す */
+export async function deleteInbox(items: InboxItem[]): Promise<{ done: InboxItem[]; failed: number }> {
+  return fetchAPI('/api/admin/inbox', { method: 'DELETE', body: JSON.stringify({ items }) });
+}
+
+export async function deleteCustomer(id: string): Promise<void> {
+  await fetchAPI('/api/admin/customers', { method: 'DELETE', body: JSON.stringify({ id }) });
 }
 
 export async function updateDiagnosisStatus(id: string, adminStatus: string): Promise<void> {

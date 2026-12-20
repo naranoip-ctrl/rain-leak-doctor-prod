@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { BrandMark } from '@/components/BrandMark';
 import styles from '@/components/AdminTheme.module.css';
 
 export default function AdminLoginPage() {
@@ -82,16 +81,15 @@ export default function AdminLoginPage() {
 
   // 認証初期化中も共通のブランドを表示。
   if (!mounted) {
-    return <div className={styles.login}><div className="text-center"><BrandMark /><p role="status" className="mt-6 text-sm text-slate-500">読み込み中...</p></div></div>;
+    return <div className={styles.login}><div className="text-center"><p>管理画面</p><p role="status" className="mt-6 text-sm text-slate-500">読み込み中...</p></div></div>;
   }
 
   return (
     <div className={styles.login}>
       <div className="w-full max-w-md">
         <div className={styles.loginIntro}>
-          <BrandMark />
           <h1>管理画面にログイン</h1>
-          <p>お問い合わせ・診断の管理</p>
+          <p>雨漏り・退去修繕・見積チェック</p>
         </div>
 
         {/* 設定エラー表示 */}

@@ -345,3 +345,15 @@ html { scroll-behavior: smooth; scroll-padding-top: 100px; }
 :where(.site-refresh,.diagnosis-refresh,.result-refresh,.editorial-page,.legal-page,.public-header,.public-footer) button { min-width: 44px; }
 :where(.site-refresh,.diagnosis-refresh,.result-refresh,.editorial-page,.legal-page,.public-header,.public-footer) nav a { min-width: 44px; }
 :where(.diagnosis-refresh,.result-refresh) a.underline { display: inline-flex; align-items: center; }
+
+/* 2026-12-20 トップの見直し: 見出しを読みやすい太さにそろえ、余白と写真を小さくする */
+.site-refresh :is(h1,h2,h3),.editorial-page :is(h1,h2) { font-family: var(--font-sans), sans-serif !important; font-weight: 800 !important; letter-spacing: 0 !important; }
+.site-refresh .promise-grid > div { display: block; padding-block: 16px; }
+.site-refresh .promise-grid > div > p { grid-column: auto; }
+@media (max-width: 767px) {
+ .site-refresh > section { padding-block: 40px; }
+ .site-refresh > section :is(.mb-16,.mb-12) { margin-bottom: 20px; }
+ .representative-section img { height: 240px; }
+ .representative-section .bg-slate-50 { padding-top: 16px; }
+}
+.site-refresh h2 { word-break: auto-phrase; }

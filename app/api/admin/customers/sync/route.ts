@@ -13,6 +13,7 @@ export async function POST(request: NextRequest) {
     const { data: sessions, error: sessionsError } = await supabase
       .from('diagnosis_sessions')
       .select('id, customer_name, customer_phone, customer_email, created_at')
+      .or('admin_status.is.null,admin_status.not.like.ごみ箱*') // ごみ箱に入れた受付は名簿に戻さない
       .order('created_at', { ascending: true });
 
     if (sessionsError) {

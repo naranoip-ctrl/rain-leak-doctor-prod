@@ -1,0 +1,30 @@
+.hero{background:#f8f7f2;padding:28px 0 36px;color:#1f3a30}
+.wrap{width:min(100% - 40px,1100px);margin-inline:auto;display:grid;gap:22px}
+.hero h1{font-family:inherit;font-size:32px;line-height:1.4;font-weight:900;letter-spacing:-.02em;margin:0}
+.lead{margin:8px 0 0;font-size:16px;line-height:1.8}
+.photo{margin:0}
+.photo img{display:block;width:100%;height:auto;border-radius:4px}
+.photo figcaption{margin-top:6px;font-size:13px;line-height:1.7;color:#4c6055}
+.ask{font-size:22px;font-weight:800;line-height:1.5;margin:0 0 12px;font-family:inherit}
+.places{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;padding:0;margin:0}
+.places button{min-height:56px;padding:8px 10px;border:1.5px solid #8ba092;border-radius:6px;background:#fff;color:#1f3a30;font-size:16px;font-weight:700;line-height:1.4;cursor:pointer}
+.places button[aria-pressed=true]{background:#24483f;border-color:#24483f;color:#fff}
+.answer{margin-top:14px;padding:16px;background:#e9ede2;border-radius:6px}
+.answer h3{font-size:18px;font-weight:800;line-height:1.6;margin:0 0 6px;font-family:inherit}
+.answer p{font-size:16px;line-height:1.85;margin:0}
+.answer p+p{margin-top:8px}
+.danger{font-weight:700;color:#8a3a16}
+.cta{display:flex;align-items:center;justify-content:center;min-height:58px;margin-top:14px;padding:12px 16px;border-radius:6px;background:#1f5a45;color:#fff;font-size:17px;font-weight:800;text-align:center;text-decoration:none}
+.cta:hover{background:#17463a}
+.calm{font-size:14px;line-height:1.8;margin:10px 0 0;color:#3c5147}
+.sub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.sub a{display:flex;align-items:center;justify-content:center;min-height:50px;border:1.5px solid #1f5a45;border-radius:6px;background:#fff;color:#1f5a45;font-size:15px;font-weight:700;text-decoration:none;text-align:center;line-height:1.4;padding:6px}
+.price{margin-top:18px;padding-top:16px;border-top:1px solid #bccabd;font-size:15px;line-height:1.85}
+.price strong{font-size:17px}
+.price small{display:block;font-size:13px;line-height:1.8;color:#4c6055;margin-top:4px}
+.price a{display:inline-flex;align-items:center;min-height:44px;color:#1f5a45;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.operator{display:flex;gap:14px;align-items:center;margin-top:8px;padding-top:16px;border-top:1px solid #bccabd;font-size:14px;line-height:1.75}
+.operator img{width:72px;height:72px;object-fit:cover;object-position:top;border-radius:4px;flex:none}
+.operator p{margin:0}
+@media (min-width:900px){.hero{padding:48px 0 56px}.wrap{grid-template-columns:1fr 1fr;column-gap:56px;align-items:start}.hero h1{font-size:46px}.left{position:sticky;top:96px;display:grid;gap:22px}.photo img{aspect-ratio:4/3;object-fit:cover}.ask{font-size:26px}}
+@media (max-width:899px){.left{display:contents}}

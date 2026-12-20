@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, changeFrequency: 'weekly', priority: 1 },
     { url: `${SITE_URL}/blog`, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${SITE_URL}/genba`, lastModified: '2026-12-20', changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE_URL}/company`, changeFrequency: 'yearly', priority: 0.5 },
     { url: `${SITE_URL}/diagnosis`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE_URL}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
