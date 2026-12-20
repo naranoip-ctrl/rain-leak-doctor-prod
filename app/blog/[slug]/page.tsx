@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CalendarDays, Clock, ChevronRight, Camera, ArrowRight } from 'lucide-react';
-import { getAllPosts, getPostBySlug, getPostImageUrl, getPostModifiedDate } from '@/lib/blog';
+import { getAllPosts, extractFaqs, getPostBySlug, getPostImageUrl, getPostModifiedDate } from '@/lib/blog';
 import { COMPANY_URL, DEFAULT_OG_IMAGE, ORGANIZATION_ID, SITE_NAME, SITE_URL } from '@/lib/site';
 import { BlogHeader, BlogFooter } from '@/components/BlogChrome';
 import { TrackedLineLink } from '@/components/TrackedLineLink';
@@ -69,6 +69,9 @@ export default async function BlogPost({
     ...otherPosts.filter((candidate) => candidate.category !== post.category),
   ].slice(0, 2);
 
+  // 本文の「よくある質問」をそのまま構造化データにする
+  const faqs = extractFaqs(post.html);
+
   // 構造化データ（BlogPosting）。検索での見え方を助ける。
   const jsonLd = [{
     '@context': 'https://schema.org',
@@ -99,7 +102,15 @@ export default async function BlogPost({
       { '@type': 'ListItem', position: 2, name: 'お役立ち情報', item: `${SITE_URL}/blog` },
       { '@type': 'ListItem', position: 3, name: post.title, item: url },
     ],
-  }];
+  }, ...(faqs.length ? [{
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  }] : [])];
 
   return (
     <div className="editorial-page min-h-screen bg-slate-50 font-sans">
