@@ -7,6 +7,7 @@
  */
 'use client';
 
+import AreaAsk from '@/components/AreaAsk';
 import ContactWish, { contactWishError, type Wish } from '@/components/ContactWish';
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
@@ -225,6 +226,25 @@ export default function DiagnosisPage() {
           {analysisStatus === 'error' ? <button type="button" className={styles.submit} onClick={() => setStep('form')}>写真を選び直す</button> : <DiagnosisReceipt code={secretCode} source="diagnosis_result" pdfFailed={analysisStatus === 'pdf_failed'} />}
           <p role="status" className={styles.note}>{analysisStatus === 'completed' ? '診断結果の準備ができました。LINEで番号を送ってください。' : analysisStatus === 'pdf_failed' ? '診断の概要は、下のリンクから確認できます。' : analysisStatus === 'processing' ? '写真を自動解析しています。' : analysisStatus === 'error' ? '診断は無料でやり直せます。' : '診断の準備状況を確認しています。'}</p>
           {sessionId && <Link href={`/result/${sessionId}`} className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">診断状況・結果を見る</Link>}
+          {sessionId && analysisStatus !== 'error' && (
+            <div className="mt-5">
+              <AreaAsk
+                key={sessionId}
+                question="雨漏りしている建物は、どの地域ですか？"
+                note="押すだけで伝わります。答えなくても、診断結果は受け取れます。"
+                initial={prefecture}
+                replyFor={(name) => KANSAI_PREFECTURES.includes(name) ? `${name}は現地点検の対応エリアです。ご希望に応じてご案内します。` : `${name}は、写真からのオンライン一次判定で対応します（現地点検は対象外の場合があります）。`}
+                onSave={async (name, city) => {
+                  const response = await fetch('/api/diagnosis/area', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionId, secretCode, prefecture: name, city }),
+                  });
+                  if (!response.ok) throw new Error('area');
+                }}
+              />
+            </div>
+          )}
           <details className={styles.help}>
             <summary>結果が届かないとき</summary>
             <p>「生成中」と届いたら、少し待ってから番号をもう一度送ってください。合言葉は受付から24時間有効です。レポートはLINEで受け取れます。</p>
