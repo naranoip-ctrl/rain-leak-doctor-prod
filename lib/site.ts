@@ -23,10 +23,10 @@ export const BUSINESS_INFO = {
 export const PRIMARY_CITIES = ['大阪市', '守口市', '門真市', '東大阪市', '吹田市', '豊中市'] as const;
 export const ONSITE_AREAS = ['大阪府', '京都府', '兵庫県', '奈良県', '滋賀県', '和歌山県'] as const;
 export const DEFAULT_OG_IMAGE = {
-  url: '/images/case2.jpg',
-  width: 1376,
-  height: 768,
-  alt: '雨漏りドクター',
+  url: '/images/share.jpg',
+  width: 1200,
+  height: 630,
+  alt: '雨漏りで天井板にしみが出た和室',
 };
 
 export const organization = {

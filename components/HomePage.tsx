@@ -11,9 +11,9 @@ import {
   FileText, Umbrella
 } from 'lucide-react';
 import { trackLineClick, trackCallClick, trackReportPurchaseClick } from '@/lib/analytics';
-import { useScrollReveal } from '@/components/useScrollReveal';
+import { LeakStart } from '@/components/LeakStart';
 import { BUSINESS_INFO } from '@/lib/site';
-import { ApprovedHero, ApprovedCases, ApprovedProblems, ApprovedProcess, type ContactConfig } from '@/components/approved-rain-leak/ApprovedLanding';
+import { ApprovedCases, ApprovedProblems, ApprovedProcess, type ContactConfig } from '@/components/approved-rain-leak/ApprovedLanding';
 
 /* ─── ローカル画像パス ─── */
 const DROCO_ICON_URL = "/images/droco-icon.jpg";
@@ -28,9 +28,9 @@ const CASE1_IMG = "/images/case1.jpg";
 const CASE2_IMG = "/images/case2-sealing.jpg";
 
 /* 技術画像 */
-const TECH1_IMG = "/images/tech1.jpg";
-const TECH2_IMG = "/images/tech2.jpg";
-const TECH3_IMG = "/images/tech3.jpg";
+const TECH1_IMG = "/images/genba/taisho-netsu.jpg";
+const TECH2_IMG = "/images/genba/taisho-sansui.jpg";
+const TECH3_IMG = "/images/genba/rope-kabe.jpg";
 
 /* ─── 中間CTAコンポーネント ─── */
 function MidCTA({ text, subtext }: { text: string; subtext?: string }) {
@@ -38,7 +38,7 @@ function MidCTA({ text, subtext }: { text: string; subtext?: string }) {
     <div className="py-8 text-center">
       <Link
         href="/diagnosis"
-        className="group inline-flex items-center gap-3 px-8 py-4 bg-cta hover:bg-cta-dark text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5 animate-pulse-cta-glow"
+        className="group inline-flex items-center gap-3 px-8 py-4 bg-cta hover:bg-cta-dark text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5"
       >
         <Camera className="h-5 w-5" />
         {text}
@@ -92,12 +92,10 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
     };
   }, [mobileMenuOpen]);
 
-  useScrollReveal('.site-refresh section, .site-refresh footer, .site-refresh .reveal-item');
-
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
-      setShowFloatingCTA(window.scrollY > 600);
+      setShowFloatingCTA(window.scrollY > 1100);
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
@@ -118,7 +116,6 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
   const heroContact: ContactConfig = {
     line: { href: LINE_URL, onClick: () => trackLineClick('hero_aux') },
     phone: { href: 'tel:0120-410-654', onClick: () => trackCallClick('hero') },
-    photo: { href: '/diagnosis' },
   };
   const caseContact: ContactConfig = {
     line: { href: LINE_URL, onClick: () => trackLineClick('cases') },
@@ -132,10 +129,10 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
   const existingConstructionCases = (
     <div className="case-grid grid">
       {/* Case 1 */}
-      <div className="bg-white rounded-xl overflow-hidden shadow-lg group cursor-pointer border border-slate-100">
+      <div className="bg-white rounded-xl overflow-hidden shadow-lg border border-slate-100">
         <div className="relative h-64 overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent z-10" />
-          <Image src={CASE1_IMG} alt="スレート屋根の割れを屋根葺き替えで修繕（施工前後）" width={1376} height={768} sizes="(max-width: 767px) 100vw, (max-width: 1279px) 60vw, 760px" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+          <Image src={CASE1_IMG} alt="スレート屋根の割れを屋根葺き替えで修繕（施工前後）" width={1376} height={768} sizes="(max-width: 767px) 100vw, (max-width: 1279px) 60vw, 760px" className="w-full h-full object-cover" />
           <div className="absolute bottom-4 left-4 z-20 text-white">
             <span className="inline-block bg-green-500 text-white px-2 py-0.5 rounded text-xs font-bold mb-2">火災保険の申請をサポートした事例</span>
             <h3 className="text-xl font-bold">スレート屋根の割れ・屋根葺き替え</h3>
@@ -165,10 +162,10 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
       </div>
 
       {/* Case 2 */}
-      <div className="bg-white rounded-xl overflow-hidden shadow-lg group cursor-pointer border border-slate-100">
+      <div className="bg-white rounded-xl overflow-hidden shadow-lg border border-slate-100">
         <div className="relative h-64 overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent z-10" />
-          <Image src={CASE2_IMG} alt="外壁シーリング打替え" width={2048} height={860} sizes="(max-width: 767px) 100vw, (max-width: 1279px) 40vw, 500px" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+          <Image src={CASE2_IMG} alt="外壁シーリング打替え" width={2048} height={860} sizes="(max-width: 767px) 100vw, (max-width: 1279px) 40vw, 500px" className="w-full h-full object-cover" />
           <div className="absolute bottom-4 left-4 z-20 text-white">
             <span className="inline-block bg-green-500 text-white px-2 py-0.5 rounded text-xs font-bold mb-2">火災保険の申請をサポートした事例</span>
             <h3 className="text-xl font-bold">外壁シーリング打替え</h3>
@@ -278,11 +275,8 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
 
       {/* ═══════════ Hero Section（採用v3・2026-09-24 局所置換。固定ヘッダーh-20ぶん pt-20） ═══════════ */}
       <div className="pt-20">
-        <ApprovedHero contact={heroContact} />
+        <LeakStart contact={heroContact} />
       </div>
-
-      {/* ═══════════ Stats Section ═══════════ */}
-      <StatsSection />
 
       {/* ═══════════ Cases（採用v3: 大阪市北区150,000円・室内55,000円の調査事例 ＋ 既存施工2事例） ═══════════ */}
       <ApprovedCases contact={caseContact} existingCases={existingConstructionCases} />
@@ -313,53 +307,17 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
 
           <div className="promise-grid grid">
             {[
-              {
-                icon: (
-                  <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-7 w-7">
-                    <rect x="6" y="4" width="20" height="26" rx="2" stroke="white" strokeWidth="2.5" fill="none" />
-                    <rect x="11" y="2" width="10" height="4" rx="1" stroke="white" strokeWidth="2" fill="white" />
-                    <path d="M11 17l3.5 3.5L21 13" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                ),
-                title: "必要な工事だけ", desc: "過剰な提案は一切しません。写真の一次確認と現地調査で根拠を明示し、本当に必要な箇所だけを修繕します。"
-              },
-              {
-                icon: (
-                  <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-7 w-7">
-                    <path d="M8 24l10-10" stroke="white" strokeWidth="2.8" strokeLinecap="round" />
-                    <path d="M5.5 26.5a2 2 0 002.8 0l1.4-1.4-2.8-2.8-1.4 1.4a2 2 0 000 2.8z" fill="white" />
-                    <path d="M22 4a6 6 0 00-5.5 8.3L10 19l2.7 2.7 6.5-6.5A6 6 0 1022 4z" stroke="white" strokeWidth="2.5" fill="none" strokeLinejoin="round" />
-                    <circle cx="22" cy="10" r="2" fill="white" />
-                  </svg>
-                ),
-                title: "最適な手法だけ", desc: "ドローンは必要時のみ。サーモカメラ、散水試験など、建物に応じた最適な調査手法を選択します。"
-              },
-              {
-                icon: (
-                  <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-7 w-7">
-                    <path d="M6 4h14l6 6v18a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2z" stroke="white" strokeWidth="2.5" fill="none" strokeLinejoin="round" />
-                    <path d="M20 4v6h6" stroke="white" strokeWidth="2.5" strokeLinejoin="round" />
-                    <circle cx="15" cy="20" r="4" stroke="white" strokeWidth="2.2" fill="none" />
-                    <circle cx="15" cy="20" r="1.5" fill="white" />
-                    <rect x="10" y="15" width="10" height="10" rx="1.5" stroke="white" strokeWidth="1.8" fill="none" />
-                    <path d="M13 15l1-2h4l1 2" stroke="white" strokeWidth="1.8" strokeLinejoin="round" />
-                  </svg>
-                ),
-                title: "証拠が残る", desc: "赤外線画像・散水動画・報告書で全て記録。保険申請にも使える詳細な証拠を提供します。"
-              }
-            ].map((item, i) => (
-              <div key={i} className="bg-white rounded-xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 border border-slate-100">
-                <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center mb-4 shadow-md shadow-primary/20">
-                  {item.icon}
-                </div>
-                <h3 className="text-xl font-bold text-primary mb-3">{item.title}</h3>
+              { title: "必要な工事だけ", desc: "過剰な提案は一切しません。写真の一次確認と現地調査で根拠を明示し、本当に必要な箇所だけを修繕します。" },
+              { title: "最適な手法だけ", desc: "ドローンは必要時のみ。サーモカメラ、散水試験など、建物に応じた最適な調査手法を選択します。" },
+              { title: "証拠が残る", desc: "赤外線画像・散水動画・報告書で全て記録。保険申請にも使える詳細な証拠を提供します。" },
+            ].map((item) => (
+              <div key={item.title} className="border-t border-slate-200 py-5">
+                <h3 className="text-xl font-bold text-primary mb-2">{item.title}</h3>
                 <p className="text-slate-600 leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
 
-          {/* 中間CTA */}
-          <MidCTA text="写真から無料で相談する" subtext="写真相談は無料。見積だけでもOKです。" />
         </div>
       </section>
 
@@ -368,10 +326,10 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
           <h2 className="text-primary mb-8">診断は、かんたん3ステップ。</h2>
           <ol className="grid gap-5 md:grid-cols-3">
             {[
-              { icon: Camera, title: '写真を選ぶ', text: '雨染みや気になる場所を1〜3枚。' },
-              { icon: FileText, title: '無料診断を頼む', text: '名前や住所の入力は任意です。' },
-              { icon: MessageCircle, title: 'LINEで結果を見る', text: '表示された4桁の合言葉を送信。' },
-            ].map((step,i)=><li key={step.title} className="flex items-start gap-4 border-t border-slate-200 pt-5"><step.icon className="h-6 w-6 shrink-0 text-cta"/><div><p className="text-xs text-slate-500">0{i+1}</p><h3 className="font-bold text-lg">{step.title}</h3><p className="text-sm text-slate-600">{step.text}</p></div></li>)}
+              { title: '写真を選ぶ', text: '雨染みや気になる場所を1〜3枚。' },
+              { title: '無料診断を頼む', text: '名前や住所の入力は任意です。' },
+              { title: 'LINEで結果を見る', text: '表示された4桁の合言葉を送信。' },
+            ].map((step,i)=><li key={step.title} className="border-t border-slate-200 pt-4"><h3 className="font-bold text-lg">{i+1}. {step.title}</h3><p className="text-base text-slate-600">{step.text}</p></li>)}
           </ol>
           <p className="mt-6 text-sm text-slate-600">結果を見てから、必要に応じて現地調査をご相談いただけます。</p>
         </div>
@@ -380,21 +338,20 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
       {/* ═══════════ Tech Section ═══════════ */}
       <section className="py-24 bg-white">
         <details className="container service-details">
-          <summary>詳しい調査方法を見る</summary>
+          <summary>詳しい調査方法を見る（3つとも当社の現場写真です）</summary>
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-black text-primary mb-4">技術と安全への取り組み</h2>
             <p className="text-slate-600">必要なツールだけを選択。事実ベースの報告書で確実にサポートします。</p>
           </div>
           <div className="tech-grid grid">
             {[
-              { img: TECH1_IMG, Icon: Thermometer, title: "赤外線サーモグラフィ", desc: "温度差で水の侵入経路を可視化。壁を壊さずに原因を特定します。" },
-              { img: TECH2_IMG, Icon: Clock, title: "散水試験", desc: "実際に水をかけて漏水を再現。確実な原因特定が可能です。" },
+              { img: TECH1_IMG, Icon: Thermometer, title: "赤外線サーモグラフィ", desc: "壁を壊さずに温度の違いを見ます。水が回っている可能性がある範囲の手がかりです。" },
+              { img: TECH2_IMG, Icon: Clock, title: "散水試験", desc: "疑わしい場所へ順番に水をかけ、室内側で漏れを再現できるか確かめます。" },
               { img: TECH3_IMG, Icon: Anchor, title: "ロープアクセス", desc: "足場不要で安全に高所調査。住宅街でも近隣に迷惑をかけません。" }
             ].map((item, i) => (
               <div key={i} className="group text-center">
                 <div className="relative overflow-hidden rounded-2xl mb-6 shadow-md aspect-video">
-                  <Image src={item.img} alt={item.title} fill sizes="(max-width: 767px) 100vw, 400px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                  <div className="absolute inset-0 bg-primary/20 group-hover:bg-transparent transition-colors" />
+                  <Image src={item.img} alt={item.title} fill sizes="(max-width: 767px) 100vw, 400px" className="object-cover" />
                 </div>
                 <h3 className="text-xl font-bold text-primary mb-2 flex items-center justify-center gap-2">
                   <item.Icon className="h-5 w-5 text-cta" /> {item.title}
@@ -435,7 +392,6 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
               </div>
               <div className="md:col-span-3">
                 <div className="bg-slate-50 rounded-2xl p-8 border border-slate-100 relative">
-                  <div className="absolute -top-3 left-8 text-6xl text-primary/10 font-serif">&ldquo;</div>
                   <p className="text-slate-700 leading-loose text-sm md:text-base relative z-10">
                     私自身、以前から雨漏り修理業界の不透明な見積もりに疑問を感じていました。
                     お客様が「本当にこの金額が適正なのか」と不安を抱えたまま契約するのは、あってはならないことです。
@@ -462,7 +418,6 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
         <div className="absolute inset-0 bg-[url('/images/pattern-carbon-fibre.png')] opacity-20"></div>
         <div className="container relative z-10">
           <div className="text-center mb-12">
-            <span className="inline-block bg-cta text-white px-3 py-1 rounded-full text-sm font-bold mb-4">明朗会計</span>
             <h2 className="text-3xl md:text-4xl font-black mb-4">修理費の目安、<span className="text-cta">先に</span>知っておきませんか？</h2>
             <p className="text-slate-400">無料点検は、工事の売り込みが前提になりがちです。当社は診断を仕事としてお引き受けし、「工事はしない」という結論もそのまま報告します。<br className="hidden md:block" />事前承認なしの追加費用は一切ありません。</p>
           </div>
@@ -583,14 +538,7 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
 
       {/* ═══════════ Final CTA（単一・ページ最後尾） ═══════════ */}
       <section className="final-section py-24 text-center relative">
-        <div className="absolute inset-0">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-cta/10 rounded-full blur-[120px]" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-accent/10 rounded-full blur-[120px]" />
-        </div>
         <div className="container max-w-4xl mx-auto relative z-10">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 mb-6">
-            <span className="text-sm font-bold text-white/80">「高すぎる見積もり」に、もう悩まない。</span>
-          </div>
           <h2 className="text-3xl md:text-5xl font-black mb-6">
             気になる雨漏り、<br />まずは写真で。
           </h2>
@@ -754,29 +702,3 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
   );
 }
 
-/* ─── Stats Sub-component ───
-   実証できない数値（実績件数・満足度・評価・提携社数）は出さない方針（撤去優先）。
-   TODO(実績数値): 実証可能な「累計件数」「Google評価」等が確定したら、ここに正確な値で掲載する。 */
-function StatsSection() {
-  const items = [
-    { val: "関西エリア", label: "対応（大阪・京都・兵庫ほか）" },
-    { val: "写真1〜3枚", label: "1枚から一次判定できます" },
-    { val: "建設業許可", label: "取得済（株式会社ドローン工務店）" },
-    { val: "現地確認", label: "原因の断定は現地で実施" },
-  ];
-
-  return (
-    <section className="trust-strip relative z-20 container px-4">
-      <div className="bg-white rounded-2xl shadow-xl border border-slate-100 p-8 md:p-12">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x divide-slate-100">
-          {items.map((item, i) => (
-            <div key={i} className="text-center px-2">
-              <div className="text-2xl md:text-3xl font-black text-primary">{item.val}</div>
-              <div className="text-xs md:text-sm font-bold text-slate-500 mt-1">{item.label}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}

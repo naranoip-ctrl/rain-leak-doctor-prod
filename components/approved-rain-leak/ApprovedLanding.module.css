@@ -1,4 +1,4 @@
-.root{--green:#09634c;--green-dark:#104334;--green-bright:#098866;--ink:#173b30;--muted:#52665e;--line:#d7e8df;--mint:#eef7f2;--mint-2:#e0f0e7;--white:#fff;--font:"Noto Sans CJK JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;--radius:22px}
+.root{--green:#09634c;--green-dark:#104334;--green-bright:#098866;--ink:#173b30;--muted:#52665e;--line:#d7e8df;--mint:#eef7f2;--mint-2:#e0f0e7;--white:#fff;--font:var(--font-sans),"Noto Sans JP","Yu Gothic",Meiryo,sans-serif;--radius:22px}
 .root *{box-sizing:border-box}
 .root{scroll-behavior:smooth;scroll-padding-top:82px}
 .root{margin:0;background:#fff;color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.75}
@@ -416,3 +416,27 @@
 .root .button-primary{color:#fff;}
 .root .button-secondary{color:var(--green);}
 .root .photo-entry{display:flex;justify-content:center;margin:8px 20px 0;}
+.problems{gap:0;margin-top:20px}
+.problem-card{display:block;min-height:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+.problem-copy{padding:16px 0}
+.problem-eyebrow{font-size:13px}
+.problem-copy h3{font-size:19px}
+.problem-copy h3 br{display:none}
+.problem-copy p{font-size:15px}
+.section-kicker{font-size:14px;letter-spacing:0}
+.featured-case,.report{box-shadow:none;border-radius:6px}
+.case-type,.compare-tabs,.compare-tab,.compare-stage,.inspection-tile,.report-sheet,.step-icon{border-radius:5px}
+.report:before{display:none}
+.photo-window{object-fit:cover}
+.genba-link{margin:24px 0 0}
+.genba-link a{display:inline-flex;align-items:center;min-height:44px;font-size:16px;font-weight:700;color:var(--green)}
+.case-evidence-note,.case-price-note,.visual-note,.pair-hint,.compare-hint,.payment-brief,.process-end span,.sample-note,.essential-note{font-size:13px}
+@media (min-width:800px){.problems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}}
+.more-cases{margin-top:20px;border-block:1px solid var(--line)}
+.more-cases>summary{min-height:56px;padding:14px 0;font-size:17px;font-weight:700;line-height:1.6;color:var(--green);cursor:pointer}
+.more-cases[open]{padding-bottom:20px}
+.visual-note{font-size:15px;color:var(--ink)}
+.section-lead{margin-bottom:16px}
+.exterior-comparison figure{border-radius:5px}
+.button{border-radius:6px;box-shadow:none}
+@media (max-width:799px){.section{padding:40px 0}}

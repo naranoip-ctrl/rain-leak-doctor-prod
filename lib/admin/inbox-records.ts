@@ -23,6 +23,7 @@ function fromAmamori(d: any): InboxRecord {
   return {
     id: `amamori:${d.id}`,
     site: SITES.amamori,
+    siteKey: 'amamori',
     createdAt: d.created_at,
     name: filled(d.customer_name),
     phone: filled(d.customer_phone),
@@ -67,6 +68,7 @@ function fromRescue(d: any): InboxRecord {
   return {
     id: `rescue48:${d.id}`,
     site: SITES.rescue48,
+    siteKey: 'rescue48',
     createdAt: d.created_at,
     name: d.user_name || d.userName || "",
     phone: d.user_phone || "",
@@ -141,6 +143,7 @@ function fromMitsumori(e: Estimate): InboxRecord {
   return {
     id: `mitsumori:${e.id}`,
     site: SITES.mitsumori,
+    siteKey: 'mitsumori',
     createdAt: e.created_at,
     name: getName(e),
     phone: getPhone(e),
