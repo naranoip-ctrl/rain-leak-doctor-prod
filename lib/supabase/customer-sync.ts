@@ -27,12 +27,12 @@ export async function syncCustomer(
     }
 
     // 既存顧客を検索（電話番号 or メールアドレスで一致）
-    let existing = null;
+    let existing: { id: string; name?: string; email?: string; address?: string; building_age?: string } | null = null;
 
     if (info.phone) {
       const { data } = await supabase
         .from('customers')
-        .select('id')
+        .select('id, name, email, address, building_age')
         .eq('phone', info.phone)
         .limit(1)
         .single();
@@ -42,7 +42,7 @@ export async function syncCustomer(
     if (!existing && info.email) {
       const { data } = await supabase
         .from('customers')
-        .select('id')
+        .select('id, name, email, address, building_age')
         .eq('email', info.email)
         .limit(1)
         .single();
@@ -50,12 +50,12 @@ export async function syncCustomer(
     }
 
     if (existing) {
-      // 既存顧客を更新（空でないフィールドのみ）
+      // 公開フォームからは本人か確かめられないため、空欄だけを埋めて既存の内容は変えない
       const updateData: Record<string, any> = { updated_at: new Date().toISOString() };
-      if (info.name) updateData.name = info.name;
-      if (info.email) updateData.email = info.email;
-      if (info.address) updateData.address = info.address;
-      if (info.buildingAge) updateData.building_age = info.buildingAge;
+      if (info.name && !existing.name) updateData.name = info.name;
+      if (info.email && !existing.email) updateData.email = info.email;
+      if (info.address && !existing.address) updateData.address = info.address;
+      if (info.buildingAge && !existing.building_age) updateData.building_age = info.buildingAge;
 
       await supabase
         .from('customers')

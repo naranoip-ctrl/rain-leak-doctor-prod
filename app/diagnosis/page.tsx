@@ -7,6 +7,7 @@
  */
 'use client';
 
+import ContactWish, { contactWishError, type Wish } from '@/components/ContactWish';
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/PageHeader';
@@ -36,6 +37,7 @@ const PREFECTURES = [
 const THIRD_PLACE_QUOTE_URL = 'https://third-place-ai.jp/';
 
 export default function DiagnosisPage() {
+  const [contactWish, setContactWish] = useState<Wish>('');
   const [step, setStep] = useState<DiagnosisStep>('form');
 
   // フォーム入力
@@ -111,6 +113,13 @@ export default function DiagnosisPage() {
       return;
     }
 
+    const wishError = contactWishError(contactWish, customerPhone, customerEmail);
+    if (wishError) {
+      setError(wishError);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     setStep('uploading');
     setUploadProgress('画像をアップロードしています...');
 
@@ -155,6 +164,7 @@ export default function DiagnosisPage() {
           prefecture,
           hasQuote,
           requestType,
+          contactWish,
         }),
       });
 
@@ -257,6 +267,29 @@ export default function DiagnosisPage() {
 
         <form onSubmit={handleSubmit} onFocus={handleFirstInteraction} onChangeCapture={handleFirstInteraction} className={`form-panel ${styles.form}`}>
           <ImageUpload maxImages={3} images={images} onImagesChange={setImages} onBusyChange={setIsProcessingImages} />
+          {/* 写真の枚数に応じて「AIが見られる範囲」が広がる案内(写真を入れたくなる仕組み) */}
+          <div className={styles.depth}>
+            <div className={styles.depthHead}>
+              <span>いまの診断の詳しさ</span>
+              <strong>{images.length >= 3 ? 'いちばん詳しい診断' : images.length === 2 ? '詳しい診断' : images.length === 1 ? '基本の診断' : '写真を選んでください'}</strong>
+            </div>
+            <div className={styles.depthBar} aria-hidden="true">
+              {[0, 1, 2].map((i) => <span key={i} className={i < images.length ? styles.depthOn : undefined} />)}
+            </div>
+            <ul className={styles.depthList}>
+              {[
+                { n: 1, label: '1枚目：雨漏りの危険度の目安', hint: 'シミや濡れている所を近くで' },
+                { n: 2, label: '2枚目：場所と広がりの確認', hint: '部屋のどこか分かるように離れて' },
+                { n: 3, label: '3枚目：原因の候補を絞る', hint: '真上の天井・外壁・屋根など別の角度から' },
+              ].map((it) => (
+                <li key={it.n} className={images.length >= it.n ? styles.depthDone : undefined}>
+                  {images.length >= it.n ? <Check size={14} aria-hidden="true" /> : <span className={styles.depthDot} aria-hidden="true" />}
+                  <span>{it.label}<small>（{it.hint}）</small></span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <ContactWish value={contactWish} onChange={setContactWish} phone={customerPhone} onPhoneChange={setCustomerPhone} email={customerEmail} onEmailChange={setCustomerEmail} />
           <button
             type="submit"
             disabled={images.length < 1 || isProcessingImages}
