@@ -21,7 +21,6 @@ const LIXIL_BADGE_URL = "/images/lixil-badge.jpg";
 const APP_SCREEN_URL = "/images/app-screen.png";
 const LINE_QR_URL = "/images/line-qr.png";
 const LINE_URL = "https://lin.ee/ioKJtwL";
-const REPRESENTATIVE_IMG = "/images/representative.png";
 
 /* 事例画像 */
 const CASE1_IMG = "/images/case1.jpg";
@@ -278,62 +277,14 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
         <LeakStart contact={heroContact} />
       </div>
 
-      {/* ═══════════ Cases（採用v3: 大阪市北区150,000円・室内55,000円の調査事例 ＋ 既存施工2事例） ═══════════ */}
-      <ApprovedCases contact={caseContact} existingCases={existingConstructionCases} />
-
       {/* ═══════════ Problems（採用v3: 原因不明／再発／アクセス困難） ═══════════ */}
       <ApprovedProblems />
 
+      {/* ═══════════ Cases（採用v3: 大阪市北区150,000円・室内55,000円の調査事例 ＋ 既存施工2事例） ═══════════ */}
+      <ApprovedCases contact={caseContact} existingCases={existingConstructionCases} />
+
       {/* ═══════════ Process（採用v3: 確認→検証→報告・事前合意） ═══════════ */}
       <ApprovedProcess contact={processContact} />
-
-      {/* 写真相談への既存導線（維持） */}
-      <div className="container">
-        <MidCTA text="写真を選んで無料相談" subtext="写真1枚から、費用の目安と確認すべき点を整理します" />
-      </div>
-
-      {/* ═══════════ Services (3つの約束) ═══════════ */}
-      <section id="services" className="py-24 bg-slate-50">
-        <div className="container">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl md:text-4xl font-black text-primary mb-6">
-              <span className="text-cta">「損をさせない」</span>が<br className="md:hidden" />私たちの約束です
-            </h2>
-            <p className="text-slate-600 text-lg">
-              透明性と技術力で、お客様に損をさせない修繕を実現します。<br />
-              写真での一次確認と職人の現地確認を組み合わせた修理の形です。
-            </p>
-          </div>
-
-          <div className="promise-grid grid">
-            {[
-              { title: "必要な工事だけ", desc: "過剰な提案は一切しません。写真の一次確認と現地調査で根拠を明示し、本当に必要な箇所だけを修繕します。" },
-              { title: "最適な手法だけ", desc: "ドローンは必要時のみ。サーモカメラ、散水試験など、建物に応じた最適な調査手法を選択します。" },
-              { title: "証拠が残る", desc: "赤外線画像・散水動画・報告書で全て記録。保険申請にも使える詳細な証拠を提供します。" },
-            ].map((item) => (
-              <div key={item.title} className="border-t border-slate-200 py-5">
-                <h3 className="text-xl font-bold text-primary mb-2">{item.title}</h3>
-                <p className="text-slate-600 leading-relaxed">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-
-        </div>
-      </section>
-
-      <section className="photo-flow">
-        <div className="container">
-          <h2 className="text-primary mb-8">診断は、かんたん3ステップ。</h2>
-          <ol className="grid gap-5 md:grid-cols-3">
-            {[
-              { title: '写真を選ぶ', text: '雨染みや気になる場所を1〜3枚。' },
-              { title: '無料診断を頼む', text: '名前や住所の入力は任意です。' },
-              { title: 'LINEで結果を見る', text: '表示された4桁の合言葉を送信。' },
-            ].map((step,i)=><li key={step.title} className="border-t border-slate-200 pt-4"><h3 className="font-bold text-lg">{i+1}. {step.title}</h3><p className="text-base text-slate-600">{step.text}</p></li>)}
-          </ol>
-          <p className="mt-6 text-sm text-slate-600">結果を見てから、必要に応じて現地調査をご相談いただけます。</p>
-        </div>
-      </section>
 
       {/* ═══════════ Tech Section ═══════════ */}
       <section className="py-24 bg-white">
@@ -365,53 +316,6 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
 
       {/* Testimonials（お客様の声）は実証不可のため撤去。実証可能な声が確定したら、
           掲載許諾の取れた実名/イニシャルで再掲する（TODO実績数値と統一）。 */}
-
-      {/* ═══════════ Representative Message（代表者メッセージ） ═══════════ */}
-      <section className="representative-section py-24 bg-white">
-        <div className="container">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-black text-primary mb-4">代表メッセージ</h2>
-            </div>
-            <div className="grid md:grid-cols-5 gap-8 items-center">
-              <div className="md:col-span-2 flex justify-center">
-                <div className="relative">
-                  <Image
-                    src={REPRESENTATIVE_IMG}
-                    alt="代表 坂井友哉"
-                    width={623}
-                    height={628}
-                    sizes="(max-width: 767px) 256px, 288px"
-                    className="w-64 h-64 md:w-72 md:h-72 rounded-2xl object-cover shadow-xl"
-                  />
-                  <div className="absolute -bottom-4 -right-4 bg-primary text-white px-4 py-2 rounded-lg shadow-lg">
-                    <p className="text-xs">株式会社ドローン工務店</p>
-                    <p className="font-bold">代表 坂井友哉</p>
-                  </div>
-                </div>
-              </div>
-              <div className="md:col-span-3">
-                <div className="bg-slate-50 rounded-2xl p-8 border border-slate-100 relative">
-                  <p className="text-slate-700 leading-loose text-sm md:text-base relative z-10">
-                    私自身、以前から雨漏り修理業界の不透明な見積もりに疑問を感じていました。
-                    お客様が「本当にこの金額が適正なのか」と不安を抱えたまま契約するのは、あってはならないことです。
-                  </p>
-                  <p className="text-slate-700 leading-loose text-sm md:text-base mt-4 relative z-10">
-                    だからこそ、写真からの一次判定で<strong className="text-primary">費用の目安と確認すべき点を整理</strong>し、
-                    お客様が損をしない仕組みを作りました。ドローンやサーモグラフィなどの技術と
-                    職人の経験を組み合わせ、<strong className="text-primary">根拠の残る現地診断</strong>につなげます
-                    （原因の断定は現地確認で行います）。
-                  </p>
-                  <p className="text-slate-700 leading-loose text-sm md:text-base mt-4 relative z-10">
-                    「必要な工事だけ、適正価格で」。これが私たちの信念です。
-                    まずは写真で、お気軽にご相談ください。
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* ═══════════ Pricing Section ═══════════ */}
       <section id="pricing" className="py-24 bg-slate-900 text-white relative overflow-hidden">
@@ -481,11 +385,14 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
               <a href="tel:0120-410-654" onClick={() => { trackReportPurchaseClick('genchi_55000'); trackCallClick('pricing_genchi'); }} className="block w-full text-center py-3 rounded-md bg-accent text-primary hover:bg-accent/90 font-bold h-12 leading-6 transition-colors">
                 日程を相談する
               </a>
-              <div className="text-xs text-white/60 mt-3 space-y-1.5 leading-relaxed">
-                <p>基本調査料は基本価格です。調査範囲・必要な体制・移動条件を確認し、着手前に金額を確定します。基本対応範囲内の交通費は基本調査料に含みます（範囲外は事前にお見積り）。</p>
+              <div className="price-terms mt-4 space-y-3">
                 <p>「特定」は、散水試験で浸入口を再現し、室内側で水の到達を確認できた場合です。赤外線の温度差や目視の亀裂だけでは特定とせず、その場合の基本調査料はいただきません（報告書はお渡しします）。</p>
-                <p>お申込み前に、調査する症状に番号を付け、調査範囲・特定の基準・結果ごとのお支払い総額（特定できた場合／できなかった場合）を書面でお示しします。結果が出たあとの料金変更はしません。</p>
                 <p>ロープ作業・仮設・部分開口とその復旧など、基本調査料に含まれない作業は、内容・上限額・特定できなかった場合のご負担額を書面で合意してから行います。合意した作業の費用は、特定の可否にかかわらずお支払いいただきます。調査が長引いたことを理由とする追加請求はしません。</p>
+                <details>
+                  <summary>金額の決め方と、書面でお示しすること</summary>
+                  <p>基本調査料は基本価格です。調査範囲・必要な体制・移動条件を確認し、着手前に金額を確定します。基本対応範囲内の交通費は基本調査料に含みます（範囲外は事前にお見積り）。</p>
+                  <p>お申込み前に、調査する症状に番号を付け、調査範囲・特定の基準・結果ごとのお支払い総額（特定できた場合／できなかった場合）を書面でお示しします。結果が出たあとの料金変更はしません。</p>
+                </details>
               </div>
             </div>
             {/* Repair Plan */}
@@ -497,7 +404,7 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
                 <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-accent flex-shrink-0" /> シール打ち替え/防水</li>
                 <li className="flex gap-2"><CheckCircle className="h-4 w-4 text-accent flex-shrink-0" /> 応急処置のため保証対象外（本修繕で再漏水1年保証）</li>
               </ul>
-              <a href="tel:0120-410-654" onClick={() => { trackReportPurchaseClick('ichiji_shisui'); trackCallClick('pricing_repair'); }} className="block w-full text-center py-3 rounded-md bg-slate-700 hover:bg-slate-600 text-white font-bold transition-colors">
+              <a href="tel:0120-410-654" onClick={() => { trackReportPurchaseClick('ichiji_shisui'); trackCallClick('pricing_repair'); }} className="block w-full text-center py-3 rounded-md border border-white/60 hover:bg-white/10 text-white font-bold transition-colors">
                 今すぐ電話
               </a>
             </div>
@@ -513,6 +420,54 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
           </div>
         </div>
       </section>
+
+      {/* ═══════════ Services (3つの約束) ═══════════ */}
+      <section id="services" className="py-24 bg-slate-50">
+        <div className="container">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h2 className="text-3xl md:text-4xl font-black text-primary mb-6">
+              <span className="text-cta">「損をさせない」</span>が<br className="md:hidden" />私たちの約束です
+            </h2>
+            <p className="text-slate-600 text-lg">
+              透明性と技術力で、お客様に損をさせない修繕を実現します。<br />
+              写真での一次確認と職人の現地確認を組み合わせた修理の形です。
+            </p>
+          </div>
+
+          <div className="promise-grid grid">
+            {[
+              { title: "必要な工事だけ", desc: "過剰な提案は一切しません。写真の一次確認と現地調査で根拠を明示し、本当に必要な箇所だけを修繕します。" },
+              { title: "最適な手法だけ", desc: "ドローンは必要時のみ。サーモカメラ、散水試験など、建物に応じた最適な調査手法を選択します。" },
+              { title: "証拠が残る", desc: "赤外線画像・散水動画・報告書で全て記録。保険申請にも使える詳細な証拠を提供します。" },
+            ].map((item) => (
+              <div key={item.title} className="border-t border-slate-200 py-5">
+                <h3 className="text-xl font-bold text-primary mb-2">{item.title}</h3>
+                <p className="text-slate-600 leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+
+        </div>
+      </section>
+
+      <section className="photo-flow">
+        <div className="container">
+          <h2 className="text-primary mb-8">診断は、かんたん3ステップ。</h2>
+          <ol className="grid gap-5 md:grid-cols-3">
+            {[
+              { title: '写真を選ぶ', text: '雨染みや気になる場所を1〜3枚。' },
+              { title: '無料診断を頼む', text: '名前や住所の入力は任意です。' },
+              { title: 'LINEで結果を見る', text: '表示された4桁の合言葉を送信。' },
+            ].map((step,i)=><li key={step.title} className="border-t border-slate-200 pt-4"><h3 className="font-bold text-lg">{i+1}. {step.title}</h3><p className="text-base text-slate-600">{step.text}</p></li>)}
+          </ol>
+          <p className="mt-6 text-sm text-slate-600">結果を見てから、必要に応じて現地調査をご相談いただけます。</p>
+        </div>
+      </section>
+
+      {/* 写真相談への既存導線（維持） */}
+      <div className="container">
+        <MidCTA text="写真を選んで無料相談" subtext="写真1枚から、費用の目安と確認すべき点を整理します" />
+      </div>
 
       {/* ═══════════ FAQ Section ═══════════ */}
       {faq}
@@ -646,7 +601,7 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8 mb-4">
               <div className="flex items-center gap-2">
                 <Image src={DROCO_ICON_URL} alt="株式会社ドローン工務店" width={24} height={24} sizes="24px" className="w-6 h-6 rounded-sm object-contain" />
-                <span className="text-xs text-white/50">運営：株式会社ドローン工務店</span>
+                <a href="https://loki-drone.com/" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-sm text-white/80 underline underline-offset-4 hover:text-white">運営：株式会社ドローン工務店</a>
               </div>
               <div className="flex items-center gap-2">
                 <Image src={LIXIL_BADGE_URL} alt="LIXILリフォームネット" width={24} height={24} sizes="24px" className="w-6 h-6 rounded-sm object-contain" />
@@ -686,16 +641,13 @@ export default function HomePage({ faq, latestPosts }: { faq: ReactNode; latestP
       {/* ═══════════ Floating CTA (Desktop) ═══════════ */}
       {showFloatingCTA && !mobileMenuOpen && (
         <div className="hidden md:block fixed bottom-8 right-8 z-50">
-          <a
-            href={LINE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => trackLineClick('floating_desktop')}
-            className="flex items-center gap-2 px-6 py-3 bg-line text-white font-bold rounded-full shadow-xl hover:bg-line-dark transition-all hover:-translate-y-1"
+          <Link
+            href="/diagnosis"
+            className="flex items-center gap-2 px-6 py-4 bg-cta text-white font-bold rounded-lg"
           >
-            <MessageCircle className="h-5 w-5" />
-            LINEで匿名相談
-          </a>
+            <Camera className="h-5 w-5" />
+            無料で写真診断
+          </Link>
         </div>
       )}
     </div>

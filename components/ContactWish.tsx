@@ -18,11 +18,11 @@ export default function ContactWish({ value, onChange, phone, onPhoneChange, ema
   const field = 'mt-3 min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3 text-base text-slate-900';
   return (
     <fieldset className="my-5 min-w-0 text-left">
-      <legend className="text-sm font-bold text-slate-800">当社からの連絡を希望しますか？（任意）</legend>
-      <p className="mt-1 text-xs leading-5 text-slate-600">ご希望の方にだけご連絡します。入力いただいた連絡先は、そのご連絡に使います。</p>
-      <div className="mt-2 grid grid-cols-3 gap-2">
+      <legend className="text-base font-bold text-slate-800">当社からの連絡を希望しますか？（任意）</legend>
+      <p className="mt-1 text-sm leading-6 text-slate-700">ご希望の方にだけご連絡します。入力いただいた連絡先は、そのご連絡に使います。</p>
+      <div className="mt-2 grid grid-cols-[1fr_1.15fr_1fr] gap-1.5">
         {options.map(([key, label]) => (
-          <label key={key} style={value === key ? { backgroundColor: '#1e293b', borderColor: '#1e293b', color: '#fff' } : undefined} className={`flex min-h-12 cursor-pointer items-center justify-center rounded-lg border px-1 text-center text-xs font-bold leading-5 sm:text-sm ${value === key ? 'border-slate-800 bg-slate-800 text-white' : 'border-slate-300 bg-white text-slate-800'} focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-slate-800`}>
+          <label key={key} style={value === key ? { backgroundColor: '#1e293b', borderColor: '#1e293b', color: '#fff' } : undefined} className={`flex min-h-12 cursor-pointer items-center justify-center rounded-lg border px-0.5 text-center text-[13px] font-bold leading-5 sm:text-sm ${value === key ? 'border-slate-800 bg-slate-800 text-white' : 'border-slate-300 bg-white text-slate-800'} focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-slate-800`}>
             <input type="radio" name="contactWish" value={key} checked={value === key} onChange={() => onChange(key)} className="sr-only" />
             {label}
           </label>

@@ -357,3 +357,21 @@ html { scroll-behavior: smooth; scroll-padding-top: 100px; }
  .representative-section .bg-slate-50 { padding-top: 16px; }
 }
 .site-refresh h2 { word-break: auto-phrase; }
+
+/* 2026-12-20 料金の条件を読める大きさにし、最後のボタンを押しやすくする */
+#pricing .price-terms { color: #e3eae0; font-size: 14px; line-height: 1.8; text-align: left; }
+#pricing .price-terms summary { min-height: 44px; padding-block: 10px; cursor: pointer; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+#pricing .price-terms details p { margin-bottom: 12px; }
+#pricing .price-terms summary:focus-visible { outline: 3px solid #cfddbc; outline-offset: 3px; }
+@media (max-width: 767px) {
+  .site-refresh .final-section > div > a[href="/diagnosis"] { display: flex; width: 100%; }
+}
+
+/* 2026-12-20 一番してほしい操作(写真診断)だけを赤土色にする。LINE・電話は枠線のボタン */
+:root { --act: #b4471c; --act-dark: #93390f; }
+.site-refresh a[href="/diagnosis"]:is(.bg-cta,.bg-white),
+#pricing a[href="/diagnosis"].bg-white.text-cta { background: var(--act); color: #fff; border-radius: 6px; box-shadow: none; }
+.site-refresh a[href="/diagnosis"]:is(.bg-cta,.bg-white):hover { background: var(--act-dark); color: #fff; }
+.site-refresh a[href="/diagnosis"]:focus-visible { outline: 3px solid #24483f; outline-offset: 3px; }
+.site-refresh .floating-cta-bar a { font-size: 13px; white-space: nowrap; }
+.site-refresh .floating-cta-bar a[href="/diagnosis"] { font-size: 16px; }

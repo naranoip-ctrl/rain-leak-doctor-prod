@@ -4,7 +4,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { trackEvent } from '@/lib/analytics';
-import { BUSINESS_INFO } from '@/lib/site';
 import type { ContactConfig } from '@/components/approved-rain-leak/ApprovedLanding';
 import s from './LeakStart.module.css';
 
@@ -66,10 +65,6 @@ export function LeakStart({ contact }: { contact: ContactConfig }) {
             現地の原因特定調査は、木造戸建てで<strong>税込55,000円〜</strong>（報告書付き）。<strong>特定できなければ、基本調査料は0円です。</strong>
             <small>※事前合意したロープ・仮設・部分開口などの作業費は、特定の可否にかかわらず発生する場合があります。結果別のお支払総額は契約前にご提示します。</small>
             <a href="#pricing">料金をくわしく見る</a>
-          </div>
-          <div className={s.operator}>
-            <Image src="/images/representative.png" alt="代表 坂井友哉" width={144} height={144} sizes="72px" />
-            <p><strong>{BUSINESS_INFO.name}　代表 坂井友哉</strong><br />調査も工事も行う建設会社が運営しています。<br />{BUSINESS_INFO.license}</p>
           </div>
         </div>
       </div>

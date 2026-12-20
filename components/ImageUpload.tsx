@@ -70,7 +70,7 @@ export function ImageUpload({
       <p id={`${inputId}-label`} className="sr-only">
         雨漏り箇所の写真（必須）
       </p>
-      <p id={`${inputId}-help`} className="text-sm text-slate-600 mb-4 leading-relaxed">
+      <p id={`${inputId}-help`} className="text-base text-slate-700 mb-4 leading-relaxed">
         1枚からOK。最大{maxImages}枚まで選べます。
       </p>
 
@@ -86,7 +86,7 @@ export function ImageUpload({
           ) : (
             <>
               <Camera className={`${images.length > 0 ? 'h-5 w-5 shrink-0' : 'mx-auto h-10 w-10 mb-3'} text-accent-dark`} strokeWidth={1.5} aria-hidden="true" />
-              <p className="text-base text-primary font-bold">
+              <p className={images.length > 0 ? 'text-base text-primary font-bold' : 'mx-auto flex min-h-14 max-w-xs items-center justify-center rounded-md bg-[#b4471c] px-4 text-lg font-bold text-white'}>
                 {images.length > 0 ? '写真を追加する' : '写真を選ぶ'}
               </p>
             </>

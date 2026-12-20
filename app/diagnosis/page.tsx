@@ -16,7 +16,7 @@ import { DiagnosisReceipt } from '@/components/DiagnosisReceipt';
 import { ArrowRight, Check, CircleAlert } from 'lucide-react';
 import styles from './Diagnosis.module.css';
 import { ImageUpload } from '@/components/ImageUpload';
-import { trackFormStart, trackFormSubmit, trackInspectionRequest } from '@/lib/analytics';
+import { trackFormStart, trackFormSubmit, trackInspectionRequest, trackLineClick } from '@/lib/analytics';
 import { useScrollReveal } from '@/components/useScrollReveal';
 
 // トップの最初の質問で選んだ場所を「気になっている症状」に引き継ぐ（書き直せる）
@@ -47,6 +47,7 @@ export default function DiagnosisPage() {
   // フォーム入力
   // 雨漏りの状況・希望（一次判定の文脈／導線分岐に使用。写真以外は任意）
   const [leakSituation, setLeakSituation] = useState('');
+  const [carriedPlace, setCarriedPlace] = useState(''); // トップで答えた場所
   const [prefecture, setPrefecture] = useState('');
   const [hasQuote, setHasQuote] = useState(''); // 他社見積の有無
   const [requestType, setRequestType] = useState('無料一次判定'); // 希望
@@ -76,7 +77,10 @@ export default function DiagnosisPage() {
 
   useEffect(() => {
     const place = LEAK_PLACES[new URLSearchParams(window.location.search).get('place') ?? ''];
-    if (place) setLeakSituation((current) => current || `しみが出た場所：${place}`);
+    if (place) {
+      setCarriedPlace(place);
+      setLeakSituation((current) => current || `しみが出た場所：${place}`);
+    }
   }, []);
 
   // 計測: フォーム初回操作（form_start）をセッション内で1回だけ発火させるためのフラグ
@@ -86,6 +90,11 @@ export default function DiagnosisPage() {
     formStarted.current = true;
     trackFormStart();
   };
+
+  // 受付後は、4桁の番号が最初に見えるように上へ戻す
+  useEffect(() => {
+    if (step === 'result') window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [step]);
 
   // Report the actual asynchronous state; elapsed time is not proof of completion.
   useEffect(() => {
@@ -294,6 +303,7 @@ export default function DiagnosisPage() {
         {error && <p role="alert" className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 mb-4">{error}</p>}
 
         <form onSubmit={handleSubmit} onFocus={handleFirstInteraction} onChangeCapture={handleFirstInteraction} className={`form-panel ${styles.form}`}>
+          {carriedPlace && <p className={styles.carried}>しみが出た場所：<strong>{carriedPlace}</strong>　あとは写真を選ぶだけです。</p>}
           <ImageUpload maxImages={3} images={images} onImagesChange={setImages} onBusyChange={setIsProcessingImages} />
           {/* 写真の枚数に応じて「AIが見られる範囲」が広がる案内(写真を入れたくなる仕組み) */}
           <div className={styles.depth}>
@@ -317,15 +327,22 @@ export default function DiagnosisPage() {
               ))}
             </ul>
           </div>
-          <ContactWish value={contactWish} onChange={setContactWish} phone={customerPhone} onPhoneChange={setCustomerPhone} email={customerEmail} onEmailChange={setCustomerEmail} />
-          <button
-            type="submit"
-            disabled={images.length < 1 || isProcessingImages}
-            className={styles.submit}
-          >
-            <span>{isProcessingImages ? '写真を準備しています…' : images.length > 0 ? 'この写真で無料診断を頼む' : '写真を選ぶと診断できます'}</span>
-            {images.length > 0 && !isProcessingImages && <ArrowRight size={19} aria-hidden="true" />}
-          </button>
+          {/* 写真を選ぶまでは次の質問を出さず、することを1つにしぼる */}
+          {images.length > 0 ? (
+            <>
+              <ContactWish value={contactWish} onChange={setContactWish} phone={customerPhone} onPhoneChange={setCustomerPhone} email={customerEmail} onEmailChange={setCustomerEmail} />
+              <button
+                type="submit"
+                disabled={images.length < 1 || isProcessingImages}
+                className={styles.submit}
+              >
+                <span>{isProcessingImages ? '写真を準備しています…' : 'この写真で無料診断を頼む'}</span>
+                {images.length > 0 && !isProcessingImages && <ArrowRight size={19} aria-hidden="true" />}
+              </button>
+            </>
+          ) : (
+            <a href="https://lin.ee/ioKJtwL" target="_blank" rel="noopener noreferrer" onClick={() => trackLineClick('diagnosis_no_photo')} className={styles.noPhoto}>写真が手元にない時は、LINEで相談</a>
+          )}
           <p role={isProcessingImages ? 'status' : undefined} className={styles.delivery}>
             {isProcessingImages ? '準備ができるまで、そのままお待ちください。' : '診断は無料。結果はLINEでお届けします。'}
           </p>
