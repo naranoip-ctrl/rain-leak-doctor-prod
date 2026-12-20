@@ -6,7 +6,7 @@ import { Search, MessageSquare, Brain, Calendar, Eye, Download, RefreshCw } from
 import { Badge } from '@/components/AdminUI';
 import { Button } from '@/components/Button';
 import { Spinner } from '@/components/Spinner';
-import { type Customer, getCustomers } from '@/lib/admin/data';
+import { type Customer, adminAuthHeaders, getCustomers } from '@/lib/admin/data';
 
 export default function CustomerManagement() {
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -24,9 +24,14 @@ export default function CustomerManagement() {
 
   const loadCustomers = useCallback(async () => {
     setLoading(true);
-    const data = await getCustomers();
-    setCustomers(data);
-    setLoading(false);
+    try {
+      setCustomers(await getCustomers());
+    } catch (error) {
+      console.error('顧客一覧の取得に失敗:', error);
+      setSyncResult({ success: false, message: '顧客データを読み込めませんでした。ログインし直してください。' });
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -42,7 +47,7 @@ export default function CustomerManagement() {
     try {
       const response = await fetch('/api/admin/customers/sync', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(await adminAuthHeaders()) },
       });
 
       const result = await response.json();

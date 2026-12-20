@@ -4,6 +4,7 @@
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase/server';
+import { signStoredUrl, signStoredUrls } from '@/lib/supabase/signed-url';
 
 export async function GET(
   request: NextRequest,
@@ -40,7 +41,8 @@ export async function GET(
       severityScore: data.severity_score || result.severityScore || 0,
       firstAidCost: data.first_aid_cost || result.firstAidCost || 0,
       insuranceReason: result.insuranceReason || '',
-      imageUrls: data.image_urls || [],
+      imageUrls: await signStoredUrls(data.image_urls, 3600),
+      pdfUrl: data.pdf_url ? await signStoredUrl(data.pdf_url, 3600) : null,
       claimCode: data.secret_code || '',
       adminStatus: data.admin_status || '未対応',
       diagnosisResult: data.diagnosis_result,

@@ -9,9 +9,14 @@ import { NextRequest, NextResponse } from 'next/server';
 // ⚠️ 重要: サーバーサイド専用のクライアントをインポート
 import { supabaseAdmin } from '@/lib/supabase/server';
 import sharp from 'sharp';
+import { allow, clientIp, HOUR, TOO_MANY } from '@/lib/rate-limit';
 
 export async function POST(request: NextRequest) {
   try {
+    if (!allow(`upload:${clientIp(request)}`, 40, HOUR) || !allow('upload:all', 1000, 24 * HOUR)) {
+      return NextResponse.json({ error: TOO_MANY }, { status: 429 });
+    }
+
     const formData = await request.formData();
     const file = formData.get('file') as File;
 
@@ -43,6 +48,16 @@ export async function POST(request: NextRequest) {
       finalMimeType = 'image/jpeg';
       fileExtension = 'jpg';
     }
+
+    // 中身が写真として読めるものだけを保存する(名前や申告された種類は信用しない)
+    const format = await sharp(buffer).metadata().then((m) => m.format).catch(() => undefined);
+    const allowed: Record<string, [string, string]> = {
+      jpeg: ['image/jpeg', 'jpg'], png: ['image/png', 'png'], webp: ['image/webp', 'webp'], gif: ['image/gif', 'gif'],
+    };
+    if (!format || !allowed[format]) {
+      return NextResponse.json({ error: '写真ファイル（JPEG・PNGなど）を選択してください。' }, { status: 400 });
+    }
+    [finalMimeType, fileExtension] = allowed[format];
 
     // ファイル名を生成（ランダムUUID + 拡張子）
     const fileName = `${crypto.randomUUID()}.${fileExtension}`;

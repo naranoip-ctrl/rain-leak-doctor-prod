@@ -61,7 +61,11 @@ export default function CustomerDetailPage() {
   };
 
   useEffect(() => {
-    loadData();
+    loadData().catch((error) => {
+      console.error('顧客詳細の取得に失敗:', error);
+      toast.error('顧客データを読み込めませんでした。ログインし直してください。');
+      setLoading(false);
+    });
   }, [customerId]);
 
   const handleSaveNote = async () => {

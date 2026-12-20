@@ -10,6 +10,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { getSupabaseAdmin } from '@/lib/supabase/server';
+import { signStoredUrl } from '@/lib/supabase/signed-url';
+import { allow, HOUR, TOO_MANY } from '@/lib/rate-limit';
 
 const LINE_CHANNEL_SECRET = process.env.LINE_CHANNEL_SECRET!;
 const LINE_CHANNEL_ACCESS_TOKEN = process.env.LINE_CHANNEL_ACCESS_TOKEN!;
@@ -57,40 +59,40 @@ function toHalfWidth(str: string): string {
 }
 
 /**
+ * 自動返信の対象か判定する: 4桁の数字、または電話番号の形(数字とハイフンのみ・10〜13文字)
+ */
+function looksLikeCodeOrPhone(text: string): boolean {
+  const s = toHalfWidth(text.trim());
+  return /^\d{4}$/.test(s) || /^0[0-9-]{9,12}$/.test(s);
+}
+
+/**
  * 4桁の合言葉を検索（全角・半角対応）
  */
 async function findSessionBySecretCode(code: string) {
   const supabaseAdmin = getSupabaseAdmin();
   const normalizedCode = toHalfWidth(code.trim());
 
-  // まず4桁コードで検索
-  let { data, error } = await supabaseAdmin
+  if (!/^\d{4}$/.test(normalizedCode)) return null;
+
+  // 4桁の合言葉だけで検索
+  const { data, error } = await supabaseAdmin
     .from('diagnosis_sessions')
     .select('*')
     .eq('secret_code', normalizedCode)
     .eq('is_active', true)
     .single();
 
+  // 電話番号での検索は、他人の番号を送るだけで氏名とPDFが届いてしまうため行わない
   if (error || !data) {
-    // 見つからない場合は電話番号で検索
-    const { data: phoneData, error: phoneError } = await supabaseAdmin
-      .from('diagnosis_sessions')
-      .select('*')
-      .eq('customer_phone', normalizedCode)
-      .eq('is_active', true)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .single();
-
-    if (phoneError || !phoneData) {
-      return null;
-    }
-
-    data = phoneData;
+    return null;
   }
 
   // 有効期限をチェック
-  const expiresAt = new Date(data.expires_at);
+  // expires_at は timezone なしの UTC で保存されている。サーバーが日本時間だと9時間ずれて
+  // 期限切れ扱いになるため、時差表記がなければ UTC として読む
+  const raw = String(data.expires_at);
+  const expiresAt = new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(raw) ? raw : raw + 'Z');
   if (expiresAt < new Date()) {
     return null;
   }
@@ -120,6 +122,19 @@ export async function POST(request: NextRequest) {
         const userMessage = event.message.text;
         const replyToken = event.replyToken;
 
+        // 合言葉(4桁)か電話番号らしい文字列のときだけ自動返信する。
+        // それ以外の普通の会話には返信しない(担当者とのやり取りの邪魔をしない)
+        if (!looksLikeCodeOrPhone(userMessage)) {
+          continue;
+        }
+
+        // 4桁の総当たりを防ぐ: 同じ人からの照会は1時間20回まで(解析待ちの再送には十分な回数)
+        const sender = event.source?.userId || 'unknown';
+        if (!allow(`line:${sender}`, 20, HOUR)) {
+          await sendLineMessage(replyToken, [{ type: 'text', text: TOO_MANY }]);
+          continue;
+        }
+
         const session = await findSessionBySecretCode(userMessage);
 
         if (!session) {
@@ -142,14 +157,9 @@ export async function POST(request: NextRequest) {
           continue;
         }
 
-        // リトライ回数を更新
-        await supabaseAdmin
-          .from('diagnosis_sessions')
-          .update({ retry_count: session.retry_count + 1 })
-          .eq('id', session.id);
-
         // PDF URLを送信
-        if (session.pdf_url) {
+        const pdfLink = session.pdf_url ? await signStoredUrl(session.pdf_url, 7 * 24 * 3600) : null;
+        if (pdfLink) {
           const isNotApplicable = session.insurance_likelihood === 'none';
 
           let messageText = `【診断結果レポート】\n\n`;
@@ -171,8 +181,16 @@ export async function POST(request: NextRequest) {
 
           await sendLineMessage(replyToken, [
             { type: 'text', text: messageText },
-            { type: 'text', text: session.pdf_url },
+            { type: 'text', text: pdfLink },
           ]);
+
+          // 回数はPDFを渡せた時だけ数える(解析待ちの再送で上限に達しないように)
+          const { error: countError } = await supabaseAdmin
+            .from('diagnosis_sessions')
+            .update({ retry_count: session.retry_count + 1 })
+            .eq('id', session.id)
+            .eq('retry_count', session.retry_count);
+          if (countError) console.error('[LINE] 回数の記録に失敗:', countError.message);
         } else {
           // 【修正】status='processing'の場合はAI解析中のメッセージを返す
           if (session.status === 'processing') {

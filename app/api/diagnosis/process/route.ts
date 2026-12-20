@@ -13,6 +13,7 @@ import { performAIDiagnosis } from '@/lib/openai/diagnosis';
 import { generatePDF } from '@/lib/pdf/generator';
 import { syncCustomer } from '@/lib/supabase/customer-sync';
 import { notifyNewDiagnosis } from '@/lib/email/notification';
+import { signStoredUrls } from '@/lib/supabase/signed-url';
 
 // Vercel Serverless Functionsの最大実行時間を60秒に設定
 export const maxDuration = 60;
@@ -21,12 +22,13 @@ export async function POST(request: NextRequest) {
   try {
     // 内部呼び出しの認証チェック
     const internalSecret = request.headers.get('x-internal-secret');
-    if (internalSecret !== (process.env.INTERNAL_API_SECRET || 'internal-secret-key')) {
+    if (!process.env.INTERNAL_API_SECRET || internalSecret !== process.env.INTERNAL_API_SECRET) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const body = await request.json();
-    const { sessionId, secretCode, customerName, customerPhone, customerEmail, imageUrls } = body;
+    const { sessionId, secretCode, customerName, customerPhone, customerEmail } = body;
+    const imageUrls = await signStoredUrls(body.imageUrls, 3600);
 
     console.log(`[バックグラウンド処理開始] Session: ${sessionId}`);
 

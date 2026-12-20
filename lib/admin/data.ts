@@ -116,11 +116,19 @@ export type SystemSetting = {
 
 // ─── API呼び出し関数 ───
 
+// 管理APIはサーバー側(middleware.ts)でログインを検証するため、アクセストークンを必ず付ける
+export async function adminAuthHeaders(): Promise<Record<string, string>> {
+  const { getSupabase } = await import('@/lib/supabase/client');
+  const { data: { session } } = await getSupabase().auth.getSession();
+  return session ? { Authorization: `Bearer ${session.access_token}` } : {};
+}
+
 async function fetchAPI(url: string, options?: RequestInit) {
   const res = await fetch(url, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
+      ...(await adminAuthHeaders()),
       ...options?.headers,
     },
   });
@@ -254,5 +262,19 @@ export async function updateSystemSetting(key: string, value: string) {
   await fetchAPI('/api/admin/settings', {
     method: 'PATCH',
     body: JSON.stringify({ key, value }),
+  });
+}
+
+// ─── 受付一覧 ───
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function getInbox(): Promise<any[]> {
+  return (await fetchAPI('/api/admin/inbox')).records;
+}
+
+export async function updateDiagnosisStatus(id: string, adminStatus: string): Promise<void> {
+  await fetchAPI(`/api/admin/diagnosis/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ updates: { adminStatus }, editReason: '受付一覧で対応状況を変更' }),
   });
 }
