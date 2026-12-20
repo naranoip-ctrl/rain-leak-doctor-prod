@@ -1,75 +1,20 @@
 /**
  * app/api/admin/customers/route.ts
- * 顧客一覧取得API（パフォーマンス最適化版）
- * - N+1問題を解消：関連データを一括取得してメモリ上でマッチング
- * - ページネーション対応
- * - 必要カラムのみ取得
+ * 顧客名簿(3サイト共通): 名簿の人と、どのサイトに何件の受付があるかを返す
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase/server';
+import { assign, keysOf } from '@/lib/admin/people';
+import { inOrder, loadReceptions, readAll, rememberRemoved } from '@/lib/admin/receptions';
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
-    const supabase = getSupabaseAdmin();
-    const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get('page') || '1', 10);
-    const limit = parseInt(searchParams.get('limit') || '50', 10);
-    const offset = (page - 1) * limit;
-
-    // 1. 顧客一覧 + 総件数を取得（必要カラムのみ）
-    const [
-      { data: customers, count: totalCount, error: custError },
-      { data: allInquiries },
-      { data: allDiagnoses },
-      { data: allAppointments },
-    ] = await Promise.all([
-      supabase
-        .from('customers')
-        .select('id, name, email, phone, address, building_age, line_user_id, status, follow_up_status, next_action, next_action_date, notes, updated_at, created_at', { count: 'exact' })
-        .order('created_at', { ascending: false })
-        .range(offset, offset + limit - 1),
-      // 2. 関連テーブルの電話・メール情報を一括取得（カウント用）
-      supabase
-        .from('inquiries')
-        .select('customer_phone, customer_email, phone, email'),
-      supabase
-        .from('diagnosis_sessions')
-        .select('customer_phone, customer_email'),
-      supabase
-        .from('appointments')
-        .select('customer_phone, customer_email'),
-    ]);
-
-    if (custError) {
-      console.error('Customers fetch error:', custError);
-      return NextResponse.json({ error: 'データの取得に失敗しました' }, { status: 500 });
-    }
-
-    // 3. メモリ上でカウントを計算（N+1クエリを回避）
-    const customerList = (customers || []).map((c: any) => {
-      let contactCount = 0;
-      let diagnosisCount = 0;
-      let appointmentCount = 0;
-
-      if (c.phone || c.email) {
-        // お問い合わせ数
-        contactCount = (allInquiries || []).filter((inq: any) => {
-          const inqPhone = inq.customer_phone || inq.phone;
-          const inqEmail = inq.customer_email || inq.email;
-          return (c.phone && inqPhone === c.phone) || (c.email && inqEmail === c.email);
-        }).length;
-
-        // 診断数
-        diagnosisCount = (allDiagnoses || []).filter((d: any) => {
-          return (c.phone && d.customer_phone === c.phone) || (c.email && d.customer_email === c.email);
-        }).length;
-
-        // 予約数
-        appointmentCount = (allAppointments || []).filter((a: any) => {
-          return (c.phone && a.customer_phone === c.phone) || (c.email && a.customer_email === c.email);
-        }).length;
-      }
-
+    const [rows, { receptions, failed }] = await Promise.all([readAll('customers'), loadReceptions()]);
+    const assigned = assign(rows, receptions);
+    const customers = rows.map((c) => {
+      const mine = assigned.get(c.id) || [];
+      const sites: Record<string, number> = {};
+      for (const r of mine) sites[r.site] = (sites[r.site] || 0) + 1;
       return {
         id: c.id,
         name: c.name || '',
@@ -78,41 +23,41 @@ export async function GET(request: NextRequest) {
         address: c.address || '',
         buildingAge: c.building_age || '',
         lineUserId: c.line_user_id,
-        status: c.status || '未対応',
         followUpStatus: c.follow_up_status || 'new',
         nextAction: c.next_action,
         nextActionDate: c.next_action_date,
-        notes: c.notes,
-        contactCount,
-        diagnosisCount,
-        appointmentCount,
-        lastActivity: c.updated_at || c.created_at,
+        sites,
+        lastActivity: mine[0]?.createdAt || c.created_at,
         createdAt: c.created_at,
       };
-    });
-
-    return NextResponse.json({
-      customers: customerList,
-      pagination: {
-        page,
-        limit,
-        total: totalCount || 0,
-        totalPages: Math.ceil((totalCount || 0) / limit),
-      },
-    });
+    }).sort((a, b) => new Date(b.lastActivity).getTime() - new Date(a.lastActivity).getTime());
+    return NextResponse.json({ customers, failed });
   } catch (error) {
-    console.error('Admin customers API error:', error);
+    console.error('[顧客名簿] 取得に失敗:', error instanceof Error ? error.message : error);
     return NextResponse.json({ error: 'データの取得に失敗しました' }, { status: 500 });
   }
 }
 
 /** 名簿から1人消す。診断の受付そのものは消えない */
 export async function DELETE(request: NextRequest) {
+  // 取り込みや、ほかの人を消す処理と重ならないよう順番に行う
+  return inOrder(() => remove(request));
+}
+
+async function remove(request: NextRequest) {
   const body = await request.json().catch(() => null);
   const id = String(body?.id ?? '');
   if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return NextResponse.json({ error: '入力が正しくありません' }, { status: 400 });
 
   const supabase = getSupabaseAdmin();
+  try {
+    const { data: person, error } = await supabase.from('customers').select('phone, email').eq('id', id).maybeSingle();
+    if (error) throw new Error(error.message);
+    if (person) await rememberRemoved(keysOf(person));
+  } catch (e) {
+    console.error('[顧客名簿] 削除の準備に失敗:', e instanceof Error ? e.message : e);
+    return NextResponse.json({ error: '消せませんでした。もう一度お試しください' }, { status: 500 });
+  }
   const jobs = [
     () => supabase.from('appointments').update({ customer_id: null }).eq('customer_id', id),
     () => supabase.from('contacts').update({ customer_id: null }).eq('customer_id', id),

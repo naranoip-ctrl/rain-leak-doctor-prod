@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Badge, Label, Textarea, Select, SelectOption, toast } from '@/components/AdminUI';
 import { Button } from '@/components/Button';
+import { SiteBadge } from '@/components/SiteBadge';
 import { Spinner } from '@/components/Spinner';
 import {
   type Diagnosis, type DiagnosisEditHistory,
@@ -113,7 +114,7 @@ export default function DiagnosisEditPage() {
       <div className="flex flex-col items-center justify-center py-20">
         <h2 className="text-2xl font-bold mb-4 text-slate-900">診断データが見つかりません</h2>
         <Link href="/admin">
-          <Button variant="primary">ダッシュボードに戻る</Button>
+          <Button variant="primary">受付一覧に戻る</Button>
         </Link>
       </div>
     );
@@ -125,12 +126,13 @@ export default function DiagnosisEditPage() {
       <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 mb-8">
         <div className="flex items-center gap-4">
           <Link href="/admin">
-            <button aria-label="ダッシュボードに戻る" className="p-2 rounded-lg hover:bg-slate-100">
+            <button aria-label="受付一覧に戻る" className="p-2 rounded-lg hover:bg-slate-100">
               <ArrowLeft className="h-5 w-5 text-slate-600" />
             </button>
           </Link>
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-slate-900">診断編集</h1>
+            <SiteBadge site="amamori" />
+            <h1 className="text-2xl md:text-3xl font-bold text-slate-900">診断内容の編集</h1>
             <p className="text-slate-500">
               {diagnosis.name} / {diagnosis.claimCode}
             </p>
@@ -218,7 +220,7 @@ export default function DiagnosisEditPage() {
               </div>
               <div>
                 <span className="text-slate-500">合言葉コード:</span>
-                <span className="ml-2 font-bold text-[#24483f]">{diagnosis.claimCode}</span>
+                <span className="ml-2 font-bold text-[#1e293b]">{diagnosis.claimCode}</span>
               </div>
             </div>
           </div>
@@ -263,7 +265,7 @@ export default function DiagnosisEditPage() {
                   type="text"
                   value={repairLocation}
                   onChange={(e) => setRepairLocation(e.target.value)}
-                  className="mt-1 w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#24483f]/30 focus:border-[#24483f] text-sm"
+                  className="mt-1 w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1e293b]/30 focus:border-[#1e293b] text-sm"
                 />
               </div>
 
@@ -286,7 +288,7 @@ export default function DiagnosisEditPage() {
                     type="number"
                     value={estimatedCostMin}
                     onChange={(e) => setEstimatedCostMin(parseInt(e.target.value) || 0)}
-                    className="mt-1 w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#24483f]/30 focus:border-[#24483f] text-sm"
+                    className="mt-1 w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1e293b]/30 focus:border-[#1e293b] text-sm"
                   />
                 </div>
                 <div>
@@ -296,7 +298,7 @@ export default function DiagnosisEditPage() {
                     type="number"
                     value={estimatedCostMax}
                     onChange={(e) => setEstimatedCostMax(parseInt(e.target.value) || 0)}
-                    className="mt-1 w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#24483f]/30 focus:border-[#24483f] text-sm"
+                    className="mt-1 w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1e293b]/30 focus:border-[#1e293b] text-sm"
                   />
                 </div>
               </div>
@@ -343,7 +345,7 @@ export default function DiagnosisEditPage() {
                     max={10}
                     value={severityScore}
                     onChange={(e) => setSeverityScore(parseInt(e.target.value) || 0)}
-                    className="mt-1 w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#24483f]/30 focus:border-[#24483f] text-sm"
+                    className="mt-1 w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1e293b]/30 focus:border-[#1e293b] text-sm"
                   />
                 </div>
                 <div>
@@ -353,7 +355,7 @@ export default function DiagnosisEditPage() {
                     type="number"
                     value={firstAidCost}
                     onChange={(e) => setFirstAidCost(parseInt(e.target.value) || 0)}
-                    className="mt-1 w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#24483f]/30 focus:border-[#24483f] text-sm"
+                    className="mt-1 w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1e293b]/30 focus:border-[#1e293b] text-sm"
                   />
                 </div>
               </div>

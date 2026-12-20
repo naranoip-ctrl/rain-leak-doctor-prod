@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { SiteBadge } from '@/components/SiteBadge';
+import { SITES, type SiteKey } from '@/lib/admin/inbox-records';
 import styles from '@/components/AdminTheme.module.css';
 
 export default function AdminLoginPage() {
@@ -89,7 +91,7 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-md">
         <div className={styles.loginIntro}>
           <h1>管理画面にログイン</h1>
-          <p>雨漏り・退去修繕・見積チェック</p>
+          <p>{(Object.keys(SITES) as SiteKey[]).map((site) => <SiteBadge key={site} site={site} />)}</p>
         </div>
 
         {/* 設定エラー表示 */}
@@ -137,7 +139,7 @@ export default function AdminLoginPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@example.com"
                   required
-                  className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#24483f]/30 focus:border-[#24483f] text-sm transition-colors"
+                  className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1e293b]/30 focus:border-[#1e293b] text-sm transition-colors"
                 />
               </div>
             </div>
@@ -159,7 +161,7 @@ export default function AdminLoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="w-full pl-10 pr-12 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#24483f]/30 focus:border-[#24483f] text-sm transition-colors"
+                  className="w-full pl-10 pr-12 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#1e293b]/30 focus:border-[#1e293b] text-sm transition-colors"
                 />
                 <button
                   type="button"
@@ -186,7 +188,7 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-[#35634f] text-white font-semibold rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full py-3 bg-[#1e293b] text-white font-semibold rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {loading ? (
                 <>
@@ -213,12 +215,6 @@ export default function AdminLoginPage() {
           </div>
         </div>
 
-        {/* ホームに戻るリンク */}
-        <div className="text-center mt-6">
-          <a href="/" className={styles.backLink}>
-            &larr; ホームページに戻る
-          </a>
-        </div>
       </div>
     </div>
   );

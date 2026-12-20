@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
       // 一覧データ（必要カラムのみ取得、最新20件）
       supabase
         .from('inquiries')
-        .select('id, customer_name, name, customer_email, email, customer_phone, phone, message, inquiry_content, status, created_at')
+        .select('id, customer_name, customer_email, customer_phone, message, status, created_at')
         .order('created_at', { ascending: false })
         .limit(20),
       supabase

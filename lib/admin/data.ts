@@ -4,6 +4,8 @@
  * クライアントサイドからAPI Routeを呼び出す
  */
 
+import type { SiteKey } from '@/lib/admin/inbox-records';
+
 // ─── 型定義 ───
 
 export type Stats = {
@@ -72,31 +74,23 @@ export type Customer = {
   address: string;
   buildingAge: string;
   lineUserId?: string;
-  status: string;
   followUpStatus: string;
   nextAction?: string;
   nextActionDate?: string;
-  notes?: string;
-  contactCount: number;
-  diagnosisCount: number;
-  appointmentCount: number;
+  /** サイトごとの受付の件数 */
+  sites: Partial<Record<SiteKey, number>>;
   lastActivity: string;
   createdAt: string;
 };
 
 export type TimelineItem = {
-  type: 'contact' | 'diagnosis' | 'appointment' | 'note';
+  type: 'contact' | 'diagnosis' | 'appointment' | 'callback' | 'note';
+  site?: SiteKey;
   title: string;
   description: string;
   status?: string;
-  id?: string;
+  id: string;
   createdAt: string;
-};
-
-export type FollowUp = {
-  status: string;
-  nextAction?: string;
-  nextActionDate?: string;
 };
 
 export type DiagnosisEditHistory = {
@@ -168,23 +162,18 @@ export async function getDashboardData() {
 
 // ─── 顧客管理 ───
 
-export async function getCustomers(): Promise<Customer[]> {
-  const data = await fetchAPI('/api/admin/customers?limit=1000');
-  return data.customers;
+export async function getCustomers(): Promise<{ customers: Customer[]; failed: string[] }> {
+  return fetchAPI('/api/admin/customers');
+}
+
+/** 3サイトの受付から、名簿にまだいない人を足す */
+export async function syncCustomers(): Promise<{ created: number; updated: number; failed: string[] }> {
+  return fetchAPI('/api/admin/customers/sync', { method: 'POST' });
 }
 
 export async function getCustomerDetail(customerId: string) {
   const data = await fetchAPI(`/api/admin/customers/${customerId}`);
-  return data as { customer: Customer; timeline: TimelineItem[] };
-}
-
-export async function getCustomerFollowUp(customerId: string): Promise<FollowUp> {
-  const data = await fetchAPI(`/api/admin/customers/${customerId}`);
-  return {
-    status: data.customer.followUpStatus || 'new',
-    nextAction: data.customer.nextAction,
-    nextActionDate: data.customer.nextActionDate,
-  };
+  return data as { customer: Customer; timeline: TimelineItem[]; failed: string[] };
 }
 
 export async function updateCustomerFollowUp(

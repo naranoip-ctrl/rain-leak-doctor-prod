@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import AdminInbox, { SITE_COLORS, isTrashed, type InboxRecord } from '@/components/AdminInbox';
 import { Spinner } from '@/components/Spinner';
@@ -13,6 +14,12 @@ const split = (id: string) => [id.slice(0, id.indexOf(':')) as SiteKey, id.slice
 const extra = 'flex min-h-12 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-center text-sm font-bold text-slate-700 hover:bg-slate-50';
 
 export default function AdminHome() {
+  return <Suspense fallback={<div className="flex justify-center py-20"><Spinner size="lg" /></div>}><Inbox /></Suspense>;
+}
+
+function Inbox() {
+  // 顧客名簿から開いた時は、その受付だけを出す
+  const only = useSearchParams().get('id');
   const [records, setRecords] = useState<InboxRecord[]>([]);
   const [site, setSite] = useState<SiteKey | 'all'>('all');
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -64,13 +71,44 @@ export default function AdminHome() {
 
   const tabs: [SiteKey | 'all', string][] = [['all', '3サイトすべて'], ...(Object.entries(SITES) as [SiteKey, string][])];
 
+  const errorBox = <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>;
+  const inbox = (list: InboxRecord[]) => (
+    <AdminInbox
+      records={list}
+      onStatusChange={changeStatus}
+      onTrash={move('trash')}
+      onRestore={move('restore')}
+      onDelete={remove}
+      renderExtra={(id) => {
+        const [key, rowId] = split(id);
+        if (key === 'amamori') return <Link href={`/admin/diagnosis/${rowId}/edit`} className={extra}>診断内容の編集・変更の履歴</Link>;
+        if (key === 'mitsumori') return <a href={`https://third-place-ai.jp/r/${rowId}`} target="_blank" rel="noopener noreferrer" className={extra}>お客様に見えるレポートを開く</a>;
+        return <a href="https://aitaikyoshuzen-rescue48.com/admin" target="_blank" rel="noopener noreferrer" className={extra}>LINE送信・PDF管理は退去修繕の画面で開く</a>;
+      }}
+    />
+  );
+
+  if (only) {
+    const record = records.filter((r) => r.id === only);
+    return (
+      <div>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold text-slate-900 md:text-3xl">受付の内容</h1>
+          <Link href="/admin" className="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50">すべての受付を見る</Link>
+        </div>
+        {error && errorBox}
+        {record.length > 0 ? inbox(record) : !error && <p className="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-700">この受付は見つかりませんでした。</p>}
+      </div>
+    );
+  }
+
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-slate-900 md:text-3xl">受付一覧</h1>
         <button type="button" onClick={load} className="min-h-11 rounded-md border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50">最新にする</button>
       </div>
-      {error && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
+      {error && errorBox}
 
       <div className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-4" role="group" aria-label="サイト">
         {tabs.map(([key, label]) => {
@@ -90,7 +128,7 @@ export default function AdminHome() {
 
       {(contacts.length > 0 || appointments.length > 0 || callbacks.length > 0) && (
         <details className="mb-4 rounded-lg border border-slate-200 bg-white p-4">
-          <summary className="cursor-pointer text-sm font-bold text-slate-900">お問い合わせ {contacts.length}件・現地の予約 {appointments.length}件・退去修繕の電話予約 {callbacks.length}件</summary>
+          <summary className="cursor-pointer text-sm font-bold text-slate-900">診断以外の連絡：雨漏りのお問い合わせ {contacts.length}件・雨漏りの現地予約 {appointments.length}件・退去修繕の電話予約 {callbacks.length}件</summary>
           <ul className="mt-3 divide-y divide-slate-100 text-sm leading-6 text-slate-700">
             {callbacks.map((c) => <li key={`cb${c.id}`} className="break-words py-3"><b>{c.name || 'お名前なし'}</b> {c.phone}<br />退去修繕の電話予約　{c.preferred_date} {c.preferred_time}<br />{c.note}</li>)}
             {contacts.map((c) => <li key={c.id} className="break-words py-3"><b>{c.name || 'お名前なし'}</b> {c.phone} {c.email}<br />{c.message}</li>)}
@@ -99,24 +137,7 @@ export default function AdminHome() {
         </details>
       )}
 
-      <AdminInbox
-        records={site === 'all' ? records : records.filter((r) => r.siteKey === site)}
-        onStatusChange={changeStatus}
-        onTrash={move('trash')}
-        onRestore={move('restore')}
-        onDelete={remove}
-        renderExtra={(id) => {
-          const [key, rowId] = split(id);
-          if (key === 'amamori') return <Link href={`/admin/diagnosis/${rowId}/edit`} className={extra}>診断内容の編集・変更の履歴</Link>;
-          if (key === 'mitsumori') return <a href={`https://third-place-ai.jp/r/${rowId}`} target="_blank" rel="noopener noreferrer" className={extra}>お客様に見えるレポートを開く</a>;
-          return <a href="https://aitaikyoshuzen-rescue48.com/admin" target="_blank" rel="noopener noreferrer" className={extra}>LINE送信・PDF管理は退去修繕の画面で開く</a>;
-        }}
-      />
-
-      <div className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
-        <a className="inline-flex min-h-11 items-center underline" href="https://aitaikyoshuzen-rescue48.com/admin" target="_blank" rel="noopener noreferrer">退去修繕の画面（PDF管理・分析）</a>
-        <a className="inline-flex min-h-11 items-center underline" href="https://third-place-ai.jp/admin" target="_blank" rel="noopener noreferrer">見積チェックの画面（CSV・統計・削除）</a>
-      </div>
+      {inbox(site === 'all' ? records : records.filter((r) => r.siteKey === site))}
     </div>
   );
 }
