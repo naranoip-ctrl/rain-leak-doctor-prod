@@ -85,6 +85,28 @@ export function getAllPostSlugs(): string[] {
     .map((f) => f.replace(/\.mdx?$/, ''));
 }
 
+/** 本文の「よくある質問(ご質問)」の節から、**Q. …** と A. … の組を取り出す。 */
+export function extractFaqs(html: string): { question: string; answer: string }[] {
+  const start = html.search(/<h2[^>]*>よくあるご?質問/);
+  if (start < 0) return [];
+  const rest = html.slice(start + 4);
+  const end = rest.search(/<h2[ >]|<hr|<strong>出典|<p>執筆/);
+  const section = end < 0 ? rest : rest.slice(0, end);
+  const text = (v: string) => v
+    .replace(/<[^>]+>/g, '')
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return section
+    .split(/<strong>Q[.．]\s*/)
+    .slice(1)
+    .map((block) => {
+      const [question, ...others] = block.split('</strong>');
+      return { question: text(question), answer: text(others.join('</strong>')).replace(/^A[.．]\s*/, '') };
+    })
+    .filter((item) => item.question && item.answer);
+}
+
 /** 日本語主体の本文の概算読了時間（分）。500字/分で丸める。 */
 function estimateReadingMinutes(text: string): number {
   const chars = text.replace(/\s+/g, '').length;
