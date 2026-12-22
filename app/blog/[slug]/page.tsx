@@ -149,6 +149,12 @@ export default async function BlogPost({
           </p>
         </div>
 
+        {/* 読み始めの位置にも診断への入口を1行だけ（2026-12-22 追加） */}
+        <p className="mb-8 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-relaxed text-slate-700">
+          雨のしみや濡れた跡の写真があれば、無料で見てもらえます。名前も電話番号も要りません。
+          <Link href="/diagnosis" className="ml-1 font-bold text-cta underline underline-offset-4 hover:text-cta-dark">写真を無料で見てもらう</Link>
+        </p>
+
         {/* 本文（Markdown→HTML）。出所は当社リポジトリのみ＝信頼済み入力。 */}
         <div
           className="prose-blog"
@@ -160,6 +166,16 @@ export default async function BlogPost({
           <h2 className="text-xl md:text-2xl font-black mb-3">気になる症状は、まず点検から。</h2>
           <p className="text-slate-300 text-sm mb-6">
             大阪・関西で現地点検を承ります。点検だけのご依頼も歓迎です。即決は求めません。
+          </p>
+          {/* 記事から無料の写真診断へ（2026-12-22 追加。文言はトップと同じ） */}
+          <Link
+            href="/diagnosis"
+            className="inline-flex items-center justify-center w-full max-w-xs h-14 bg-white text-cta hover:bg-slate-100 text-lg font-black rounded-full shadow-lg transition-all"
+          >
+            <Camera className="h-5 w-5 mr-2" />写真を無料で見てもらう
+          </Link>
+          <p className="mt-3 mb-6 text-slate-300 text-xs leading-relaxed">
+            無料。名前も電話番号も要りません。営業電話はしません（連絡を希望した方だけにご連絡します）。
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
