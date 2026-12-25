@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CalendarDays, Clock, ArrowRight, Tag } from 'lucide-react';
 import { getAllPosts, getPostImageUrl } from '@/lib/blog';
-import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/site';
+import { COMPANY_URL, DEFAULT_OG_IMAGE, ORGANIZATION_ID, SITE_NAME, SITE_URL, website } from '@/lib/site';
 import { BlogHeader, BlogFooter } from '@/components/BlogChrome';
+import { JsonLd } from '@/components/JsonLd';
 
 export const metadata: Metadata = {
   title: 'お役立ち情報｜雨漏り・12条点検の基礎知識 | 雨漏りドクター',
@@ -40,9 +41,44 @@ const CATEGORY_STYLE: Record<string, string> = {
 export default function BlogIndex() {
   const posts = getAllPosts();
 
+  // 構造化データ（一覧ページ）。画面に出ている記事の題名・概要・日付だけを使う。
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${SITE_URL}/blog`,
+    url: `${SITE_URL}/blog`,
+    name: 'お役立ち情報｜雨漏り・12条点検の基礎知識',
+    description: metadata.description,
+    inLanguage: 'ja',
+    isPartOf: { '@type': 'WebSite', '@id': website['@id'], name: SITE_NAME, url: SITE_URL },
+    publisher: {
+      '@type': 'Organization',
+      '@id': ORGANIZATION_ID,
+      name: '株式会社ドローン工務店',
+      url: COMPANY_URL,
+    },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: posts.length,
+      itemListElement: posts.map((post, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@type': 'BlogPosting',
+          '@id': `${SITE_URL}/blog/${post.slug}`,
+          url: `${SITE_URL}/blog/${post.slug}`,
+          headline: post.title,
+          description: post.description,
+          datePublished: post.date,
+        },
+      })),
+    },
+  };
+
   return (
     <div className="editorial-page min-h-screen bg-slate-50 font-sans">
       <BlogHeader />
+      <JsonLd data={jsonLd} />
 
       <section className="bg-primary text-white py-16">
         <div className="container">
@@ -93,6 +129,24 @@ export default function BlogIndex() {
             ))}
           </div>
         )}
+
+        {/* 一覧の後に、記事と同じ診断への入口と現場記録への道（2026-12-25 追加） */}
+        <div className="mt-12 rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
+          <p className="text-sm leading-relaxed text-slate-700">
+            雨のしみや濡れた跡の写真があれば、無料で見てもらえます。名前も電話番号も要りません。営業電話はしません（連絡を希望した方だけにご連絡します）。
+          </p>
+          <Link
+            href="/diagnosis"
+            className="mt-4 inline-flex items-center justify-center w-full sm:w-auto h-12 px-6 bg-cta hover:bg-cta-dark text-white font-bold rounded-full transition-all"
+          >
+            写真を無料で見てもらう <ArrowRight className="h-4 w-4 ml-2" />
+          </Link>
+          <p className="mt-5 pt-5 border-t border-slate-100 text-sm leading-relaxed text-slate-600">
+            当社が実際に調べた現場の写真は、撮影日と一緒に
+            <Link href="/genba" className="mx-1 font-bold text-primary underline underline-offset-4 hover:text-cta">雨漏り調査の現場記録</Link>
+            にまとめています。
+          </p>
+        </div>
 
         {posts.some((p) => p.tags.length > 0) && (
           <div className="mt-12 flex flex-wrap items-center gap-2 justify-center text-sm">
