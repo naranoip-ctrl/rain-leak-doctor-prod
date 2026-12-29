@@ -56,6 +56,7 @@ export default function CompanyPage() {
           <p className="mt-3 text-sm text-slate-700 leading-relaxed">主な現場エリア：{PRIMARY_CITIES.join('・')}</p>
           <p className="mt-3 text-sm text-slate-600 leading-relaxed">建物や場所に応じて対応内容をご相談いただけます。関西エリア外の方は、写真からのオンライン一次判定をご利用いただけます。</p>
           <Link href="/#pricing" className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">現地診断の料金・条件を見る</Link>
+          <Link href="/genba" className="flex min-h-11 items-center text-sm text-primary underline underline-offset-4">当社の雨漏り調査の現場記録を見る（散水・赤外線などの写真）</Link>
         </section>
         <div className="mt-8 text-center">
           <Link href="/diagnosis" className="inline-flex min-h-12 items-center justify-center rounded-sm bg-primary px-5 py-3 text-white font-medium">写真から無料で相談する</Link>
