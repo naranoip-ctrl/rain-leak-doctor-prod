@@ -1,0 +1,7 @@
+.figure { margin-bottom: 8px; padding: 8px; background: #fff; border: 1px solid #cbd3c6; }
+.figure svg { display: block; width: 100%; max-width: 420px; margin: 0 auto; }
+.list { margin: 0 0 16px; padding: 0; list-style: none; }
+.list li { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid #d9ddd0; line-height: 1.6; }
+.list b { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #b4471c; color: #fff; font-size: 14px; line-height: 26px; text-align: center; }
+.list strong { display: block; color: #24483f; font-size: 16px; }
+.list small { display: block; color: #4c6055; font-size: 14px; }
